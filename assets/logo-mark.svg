@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Thư viện số">
+  <path d="M5 17 C14 13.5 24 14 32 19.5 V55 C24 50 14 49.5 5 53 Z" fill="#151B9E"/>
+  <path d="M59 17 C50 13.5 40 14 32 19.5 V55 C40 50 50 49.5 59 53 Z" fill="#2A32C4"/>
+  <path d="M11 26 C16 24.5 21 25 26 27.5 M11 33 C16 31.5 21 32 26 34.5 M11 40 C16 38.5 21 39 26 41.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+  <path d="M53 26 C48 24.5 43 25 38 27.5 M53 33 C48 31.5 43 32 38 34.5 M53 40 C48 38.5 43 39 38 41.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+  <path d="M32 19.5 V55" stroke="#fff" stroke-width="1.6"/>
+  <path d="M36 5 H48 V41 L42 35.5 L36 41 Z" fill="#E1262D" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+  <polygon points="42.00,10.90 43.12,13.96 46.37,14.08 43.81,16.09 44.70,19.22 42.00,17.40 39.30,19.22 40.19,16.09 37.63,14.08 40.88,13.96" fill="#FFD60A"/>
+</svg>
