@@ -54,9 +54,17 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
   function $(sel, root) { return (root || document).querySelector(sel); }
 
+  // Biến chữ đã escape thành liên kết. Hai dạng được nhận:
+  //   [chữ hiển thị](#/upload)  liên kết nội bộ, chỉ nhận địa chỉ bắt đầu bằng #/
+  //   https://...               địa chỉ web, mở ở tab mới
+  // Cũng nhận [chữ](https://...). Mọi dạng khác (javascript:, data: ...) không thành liên kết.
   function linkify(escaped) {
-    return escaped.replace(/(https?:\/\/[^\s<]+)/g, function (u) {
-      var tail = "";
+    return escaped.replace(/\[([^\]\n]{1,80})\]\((#\/[a-z0-9\/_-]{0,80}|https?:\/\/[^\s)<]+)\)|(https?:\/\/[^\s<]+)/g, function (all, label, target, bare) {
+      if (label) {
+        if (target.charAt(0) === "#") return '<a href="' + target + '">' + label + "</a>";
+        return '<a href="' + target + '" target="_blank" rel="noopener noreferrer">' + label + "</a>";
+      }
+      var u = bare, tail = "";
       var m = /[.,;:!?)]+$/.exec(u);
       if (m) { tail = m[0]; u = u.slice(0, -tail.length); }
       return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + "</a>" + tail;
