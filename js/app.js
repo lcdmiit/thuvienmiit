@@ -20,6 +20,7 @@
   var KINDS = ["branches", "topics", "majors"];
   var DOC_FIELD = { branches: "branch", topics: "topic", majors: "major" };
   var SETTING_KEYS = ["site_name", "tagline", "about_title", "about_body", "footer"];
+  var DRIVE_KEYS = ["drive_folder_url", "drive_script_url"]; // chuỗi thường, không chia theo ngôn ngữ
 
   /* ================================================================
      Tiện ích
@@ -128,6 +129,21 @@
     };
   }
   function isDrive(d) { return !!d && d.storage_kind === "drive"; }
+
+  // Link thư mục Drive: chỉ nhận drive.google.com/drive/folders/<id>, dựng lại link sạch.
+  function folderInfo(raw) {
+    var u;
+    try { u = new URL(String(raw || "").trim()); } catch (e) { return null; }
+    if (u.protocol !== "https:" || u.hostname !== "drive.google.com") return null;
+    var m = /^\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,})/.exec(u.pathname);
+    if (!m) return null;
+    return { id: m[1], url: "https://drive.google.com/drive/folders/" + m[1] };
+  }
+  // Link Apps Script: https://script.google.com/macros/s/<id>/exec
+  function scriptUrl(raw) {
+    var v = String(raw || "").trim();
+    return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{10,}\/exec$/.test(v) ? v : "";
+  }
   function docDrive(d) { return driveInfo(d.drive_url) || driveInfo(d.drive_submit_url); }
   function debounce(fn, ms) { var id; return function () { var a = arguments; clearTimeout(id); id = setTimeout(function () { fn.apply(null, a); }, ms); }; }
   function safeDecode(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
@@ -149,6 +165,13 @@
   function sortTerms(a) { return (a || []).slice().sort(function (x, y) { return (x.sort_order || 0) - (y.sort_order || 0); }); }
   function setting(key) {
     return L(site.settings[key]) || L((DEF.settings || {})[key]) || "";
+  }
+  // Cài đặt dạng chuỗi thường. Có lưu trong CSDL thì dùng (kể cả rỗng), chưa có thì lấy mặc định.
+  function plain(key) {
+    var st = site.settings || {};
+    if (Object.prototype.hasOwnProperty.call(st, key) && typeof st[key] === "string") return st[key];
+    var d = (DEF.settings || {})[key];
+    return typeof d === "string" ? d : "";
   }
   function findTerm(kind, slug) {
     if (!slug) return null;
@@ -260,6 +283,7 @@
         docs.forEach(function (d) { c[d.status]++; });
         return wait(c);
       },
+      getAccessToken: function () { return wait("demo-token"); },
       sendFeedback: function (f, u) {
         fbs.unshift({ id: "f" + Date.now(), name: f.name || "", contact: f.contact || "", message: f.message, status: "new", user_id: u ? u.id : null, created_at: new Date().toISOString() });
         return wait();
@@ -400,6 +424,12 @@
           out[st] = r.count || 0;
         }));
         return out;
+      },
+      getAccessToken: async function () {
+        var r = await sb.auth.getSession();
+        var tok = r.data && r.data.session && r.data.session.access_token;
+        if (!tok) throw new Error("not_admin");
+        return tok;
       },
       sendFeedback: async function (f, u) {
         var row = { name: f.name || null, contact: f.contact || null, message: f.message, lang: lang };
@@ -702,11 +732,13 @@
      Trang: Giới thiệu
      ================================================================ */
   function viewAbout() {
+    var root = folderInfo(plain("drive_folder_url"));
     $("#main").innerHTML =
       '<section class="wrap page about"><h1>' + esc(setting("about_title")) + "</h1>" +
       '<img class="seal" src="assets/lcd-miit-logo.jpg" alt="' + esc(setting("site_name")) + '" width="190" height="185">' +
       '<div class="prose">' + paras(setting("about_body")) + "</div>" +
-      '<p class="cta"><a class="btn primary" href="#/">' + esc(t("about_cta_library")) + '</a><a class="btn" href="#/upload">' + esc(t("about_cta_upload")) + "</a></p></section>";
+      '<p class="cta"><a class="btn primary" href="#/">' + esc(t("about_cta_library")) + '</a><a class="btn" href="#/upload">' + esc(t("about_cta_upload")) + "</a>" +
+      (root ? '<a class="btn" href="' + esc(root.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("about_cta_drive")) + "</a>" : "") + "</p></section>";
   }
 
   /* ================================================================
@@ -1135,7 +1167,9 @@
       return '<button class="tab" role="tab" data-act="asec" data-sec="' + s + '" aria-selected="' + (state.adminSec === s) + '">' + esc(t("admin_sec_" + s)) + "</button>";
     }).join("");
     if (state.adminSec === "review") {
-      body.innerHTML = '<div class="subtabs" id="reviewTabs"></div><div class="tab-list" id="reviewList"></div>';
+      var rootBar = folderInfo(plain("drive_folder_url"));
+      body.innerHTML = (rootBar ? '<p class="drive-bar"><a class="btn small" href="' + esc(rootBar.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("fd_open_root")) + "</a></p>" : "") +
+        '<div class="subtabs" id="reviewTabs"></div><div class="tab-list" id="reviewList"></div>';
       refreshReview();
     } else if (state.adminSec === "feedback") {
       body.innerHTML = '<div class="subtabs" id="fbTabs"></div><div class="tab-list" id="fbList"></div>';
@@ -1198,13 +1232,40 @@
     }
   }
 
+  // Nhờ script Apps Script (chạy bằng tài khoản Google của Liên Chi đoàn) sao chép file vào thư mục con theo ngành.
+  // Gửi kèm phiên đăng nhập Supabase của admin để script tự kiểm tra quyền admin.
+  async function copyToDrive(d, folderName) {
+    var si = driveInfo(d.drive_submit_url), url = scriptUrl(plain("drive_script_url"));
+    if (!si || !url) throw new Error("bad_request");
+    var token = await api.getAccessToken();
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, 120000);
+    var res, out;
+    try {
+      // text/plain tránh yêu cầu "preflight" mà Apps Script không hỗ trợ.
+      res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ token: token, fileId: si.id, folder: folderName }), signal: ctl.signal });
+      out = await res.json();
+    } catch (e) { throw new Error("network"); } finally { clearTimeout(timer); }
+    if (!out || !out.ok) throw new Error((out && out.error) || "other");
+    if (!driveInfo(out.url)) throw new Error("other");
+    return { url: String(out.url).trim(), folder: String(out.folder || folderName) };
+  }
+
   function askDriveFinal(d) {
     return new Promise(function (resolve) {
       var dlg = $("#dlg");
       dlg.className = "dlg wide";
       var si = driveInfo(d.drive_submit_url);
+      // Tên thư mục con luôn bằng tiếng Việt để không bị tách thành nhiều thư mục khi admin đổi ngôn ngữ.
+      var mj = findTerm("majors", d.major);
+      var folderName = (mj && mj.name && mj.name.vi) || (mj && L(mj.name)) || "Khác";
+      var root = folderInfo(plain("drive_folder_url"));
+      var canAuto = !!(si && scriptUrl(plain("drive_script_url")));
       dlg.innerHTML =
         '<form id="fdForm" novalidate><h2>' + esc(t("fd_title")) + "</h2><p>" + esc(t("fd_steps")) + "</p>" +
+        '<p class="folder-hint">' + esc(t("fd_folder_hint", { folder: folderName })) +
+        (root ? ' <a href="' + esc(root.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("fd_open_root")) + "</a>" : "") + "</p>" +
+        (canAuto ? '<p class="auto-row"><button type="button" class="btn" id="fdAuto">' + esc(t("fd_auto")) + '</button> <span class="hint" id="fdAutoMsg" role="status"></span></p>' : "") +
         (si ? '<p><a href="' + esc(si.view) + '" target="_blank" rel="noopener noreferrer">' + esc(t("m_drive_submit")) + ": " + esc(t("drive_open")) + "</a></p>" : "") +
         '<div class="field"><label for="fdUrl">' + esc(t("m_drive_final")) + ' <span class="req">*</span></label>' +
         '<input id="fdUrl" type="url" maxlength="500" autocomplete="off" placeholder="https://drive.google.com/file/d/..."><p class="hint">' + esc(t("drive_final_hint")) + "</p></div>" +
@@ -1214,6 +1275,22 @@
       function finish(v) { if (done) return; done = true; dlg.close(); resolve(v); }
       $("[data-close]", dlg).onclick = function () { finish(null); };
       dlg.oncancel = function () { done = true; resolve(null); };
+      var autoBtn = $("#fdAuto", dlg);
+      if (autoBtn) autoBtn.onclick = async function () {
+        var msg = $("#fdAutoMsg", dlg);
+        autoBtn.disabled = true;
+        msg.textContent = t("fd_auto_busy");
+        try {
+          var r = await copyToDrive(d, folderName);
+          $("#fdUrl", dlg).value = r.url;
+          $("#fdErr", dlg).textContent = "";
+          msg.textContent = t("fd_auto_ok", { folder: r.folder });
+        } catch (e) {
+          var k = e && e.message;
+          msg.textContent = t(k === "no_access" ? "fd_auto_err_access" : k === "not_admin" ? "fd_auto_err_admin" : k === "network" ? "fd_auto_err_net" : "fd_auto_err_other");
+        }
+        autoBtn.disabled = false;
+      };
       $("#fdForm", dlg).onsubmit = function (e) {
         e.preventDefault();
         var v = $("#fdUrl", dlg).value.trim();
@@ -1317,8 +1394,11 @@
       return '<details class="lang-block"' + (i === 0 ? " open" : "") + "><summary>" + esc(t("ct_lang_section", { lang: UI_LANGS[lg] })) + "</summary>" + inner + "</details>";
     }).join("");
 
+    var driveBlock = '<details class="lang-block" open><summary>' + esc(t("ct_drive_heading")) + "</summary>" +
+      '<div class="field"><label for="c-drive_folder_url">' + esc(t("ct_drive_folder")) + '</label><input id="c-drive_folder_url" type="url" maxlength="300" autocomplete="off" placeholder="https://drive.google.com/drive/folders/..." value="' + esc(plain("drive_folder_url")) + '"><p class="hint">' + esc(t("ct_drive_folder_hint")) + "</p></div>" +
+      '<div class="field"><label for="c-drive_script_url">' + esc(t("ct_drive_script")) + '</label><input id="c-drive_script_url" type="url" maxlength="300" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(plain("drive_script_url")) + '"><p class="hint">' + esc(t("ct_drive_script_hint")) + "</p></div></details>";
     body.innerHTML =
-      '<form class="form wide-form" id="contentForm"><h2>' + esc(t("ct_heading")) + '</h2><p class="lead">' + esc(t("ct_lead")) + "</p>" + blocks +
+      '<form class="form wide-form" id="contentForm"><h2>' + esc(t("ct_heading")) + '</h2><p class="lead">' + esc(t("ct_lead")) + "</p>" + blocks + driveBlock +
       '<p class="error" id="cErr" role="alert"></p><div><button class="btn primary" type="submit">' + esc(t("save")) + "</button></div></form>";
 
     $("#contentForm").addEventListener("submit", async function (e) {
@@ -1328,6 +1408,13 @@
         data[k] = {};
         Object.keys(UI_LANGS).forEach(function (lg) { data[k][lg] = $("#c-" + k + "-" + lg).value.trim(); });
       });
+      var fv = $("#c-drive_folder_url").value.trim(), sv = $("#c-drive_script_url").value.trim();
+      var fi = fv ? folderInfo(fv) : null;
+      if (fv && !fi) { $("#cErr").textContent = t("ct_drive_err_folder"); return; }
+      if (sv && !scriptUrl(sv)) { $("#cErr").textContent = t("ct_drive_err_script"); return; }
+      $("#cErr").textContent = "";
+      data.drive_folder_url = fi ? fi.url : "";
+      data.drive_script_url = sv ? scriptUrl(sv) : "";
       try {
         await api.saveSettings(data);
         site.settings = data;
