@@ -365,3 +365,9 @@ dialog::backdrop { background: rgba(14, 18, 64, .62); }
 .fb-msg { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 72ch; }
 .fb-contact { margin-top: 6px; font-size: 14.5px; color: var(--muted); overflow-wrap: anywhere; }
 .fb-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* ---------- Kho Drive ---------- */
+.drive-bar { margin: 0 0 14px; }
+.folder-hint { padding: 8px 12px; border-left: 4px solid var(--yellow); background: var(--tint); }
+.auto-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; }
+.auto-row .hint { margin: 0; flex: 1 1 220px; }
