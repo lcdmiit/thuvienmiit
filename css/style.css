@@ -371,3 +371,42 @@ dialog::backdrop { background: rgba(14, 18, 64, .62); }
 .folder-hint { padding: 8px 12px; border-left: 4px solid var(--yellow); background: var(--tint); }
 .auto-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; }
 .auto-row .hint { margin: 0; flex: 1 1 220px; }
+
+/* ---------- Dải tài liệu mới và Đọc tiếp ---------- */
+.strips { padding-top: 8px; padding-bottom: 4px; }
+.strip { margin-bottom: 22px; }
+.strip-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.strip-head h2 { font-size: 20px; color: var(--blue); }
+.linkbtn { background: none; border: 0; padding: 4px 0; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 14.5px; }
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tile { --tc: var(--slate); position: relative; background: var(--white); border: 1px solid var(--rule); border-left: 5px solid var(--tc); border-radius: 3px; }
+.tile:hover { border-color: var(--blue-mid); border-left-color: var(--tc); }
+.tile.t-research { --tc: var(--blue); }
+.tile.t-academic { --tc: var(--red); }
+.tile-open { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; width: 100%; height: 100%; padding: 12px 36px 12px 14px; cursor: pointer; }
+.tile-open:focus-visible, .tile-x:focus-visible { outline: 3px solid var(--blue-mid); outline-offset: 2px; }
+.tile-type { font-size: 12.5px; color: var(--tc); font-weight: 600; }
+.tile-title { font-family: var(--serif); font-weight: 600; font-size: 16px; line-height: 1.3; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.tile-open:hover .tile-title { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.tile-by { font-size: 14px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-when { font-size: 13px; color: var(--muted); margin-top: auto; padding-top: 4px; }
+.tile-x { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border: 0; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; border-radius: 3px; }
+.tile-x:hover { background: var(--tint); color: var(--red-text); }
+
+/* ---------- Trích dẫn ---------- */
+.cite { border-top: 1px solid var(--rule); padding-top: 14px; display: grid; gap: 10px; }
+.cite-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cite-head h3 { font-size: 16px; color: var(--blue); }
+.seg { display: inline-flex; border: 1px solid var(--blue); border-radius: 3px; overflow: hidden; }
+.seg-b { border: 0; background: var(--white); color: var(--blue); padding: 5px 14px; min-height: 32px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.seg-b + .seg-b { border-left: 1px solid var(--blue); }
+.seg-b[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.seg-b:focus-visible { outline: 3px solid var(--blue-mid); outline-offset: -3px; }
+.cite-text { background: var(--tint); border-left: 4px solid var(--yellow); padding: 10px 12px; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere; user-select: all; }
+.cite-actions { display: flex; gap: 8px; }
+.cite .hint { margin: 0; font-size: 13px; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .tiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .tile { scroll-snap-align: start; }
+}

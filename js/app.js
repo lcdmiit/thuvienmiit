@@ -264,6 +264,11 @@
         });
         return wait({ rows: rows.slice(o.from, o.from + PAGE_SIZE), count: rows.length });
       },
+      listRecent: function (n) {
+        var rows = docs.filter(function (d) { return d.status === "approved"; });
+        rows.sort(function (a, b) { return new Date(b.reviewed_at || b.created_at) - new Date(a.reviewed_at || a.created_at); });
+        return wait(rows.slice(0, n));
+      },
       getDoc: function (id) {
         var d = find(id);
         if (d && d.status !== "approved" && !(user && (user.role === "admin" || user.id === d.uploader_id))) d = null;
@@ -401,6 +406,12 @@
         var r = await q.range(o.from, o.from + PAGE_SIZE - 1);
         fail(r.error);
         return { rows: r.data, count: r.count || 0 };
+      },
+      listRecent: async function (n) {
+        var r = await sb.from("documents").select("*").eq("status", "approved")
+          .order("reviewed_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(n);
+        fail(r.error);
+        return r.data || [];
       },
       getDoc: async function (id) {
         var r = await sb.from("documents").select("*").eq("id", id).maybeSingle();
@@ -570,7 +581,8 @@
 
     $("#top").innerHTML =
       '<div class="wrap top-in"><a class="brand" href="#/">' + LOGO + "<span>" + esc(setting("site_name")) + "</span></a>" +
-      '<div class="tools"><label class="sr-only" for="langSel">' + esc(t("lang_label")) + '</label><select id="langSel">' + langOpts + "</select>" + auth + "</div></div>" +
+      '<div class="tools"><label class="sr-only" for="langSel">' + esc(t("lang_label")) + '</label><select id="langSel">' + langOpts + "</select>" +
+      (canInstall() ? '<button class="btn small" data-act="install" title="' + esc(t("install_tip")) + '">' + esc(t("install_btn")) + "</button>" : "") + auth + "</div></div>" +
       '<div class="tabbar"><nav class="wrap tabs-nav" aria-label="' + esc(setting("site_name")) + '"><div class="tabs-main">' + main + '</div><div class="tabs-user">' + side + "</div></nav></div>";
   }
 
@@ -687,7 +699,7 @@
     }
     var meta =
       metaRow(t("m_poster"), d.uploader_name) +
-      metaRow(t("m_produced"), fmtDate(d.produced_date)) +
+      metaRow(t("m_produced"), yearOf(d)) +
       metaRow(t("m_branch"), termName("branches", d.branch)) +
       metaRow(t("m_topic"), termName("topics", d.topic)) +
       metaRow(t("m_major"), termName("majors", d.major)) +
@@ -831,10 +843,11 @@
       '<button class="btn primary" type="submit">' + esc(t("search_btn")) + "</button></form>" +
       '<div class="filters">' + filters + "</div></div>" +
       (br || state.view === "about" ? "" : '<div class="hero-art" aria-hidden="true">' + LOGO_BIG + "</div>") + "</section>" +
+      '<section class="wrap strips" id="strips" hidden></section>' +
       '<section class="wrap results-wrap"><div class="results-head"><p id="count" aria-live="polite"></p></div>' +
       '<div id="list"></div><div id="more" class="more"></div></section>';
 
-    var reload = function () { loadList(true); };
+    var reload = function () { loadList(true); renderStrips(); };
     var typed = debounce(function () { state.filters.q = $("#q").value.trim(); reload(); }, 350);
     $("#q").addEventListener("input", typed);
     $("#searchForm").addEventListener("submit", function (e) { e.preventDefault(); state.filters.q = $("#q").value.trim(); reload(); });
@@ -842,7 +855,9 @@
       var el = $("#" + p[0]);
       if (el) el.addEventListener("change", function (e) { state.filters[p[1]] = e.target.value; reload(); });
     });
+    recentRows = null;
     loadList(true);
+    renderStrips();
   }
 
   async function loadList(reset) {
@@ -872,6 +887,275 @@
     }
   }
 
+
+  /* ================================================================
+     Dải "Các tài liệu mới" và "Đọc tiếp" (trang Tất cả, khi chưa lọc)
+     ================================================================ */
+  var READ_KEY = "lib_reading", READ_MAX = 6, READ_SHOW = 3, RECENT_N = 6;
+  var recentRows = null, stripToken = 0;
+
+  function readList() {
+    var a;
+    try { a = JSON.parse(lsGet(READ_KEY) || "[]"); } catch (e) { a = []; }
+    if (!Array.isArray(a)) return [];
+    return a.filter(function (x) { return x && typeof x.id === "string" && typeof x.title === "string" && x.id && x.title; })
+      .slice(0, READ_MAX)
+      .map(function (x) {
+        return { id: x.id.slice(0, 64), title: x.title.slice(0, 300), author: String(x.author || "").slice(0, 200), type: TYPES.indexOf(x.type) >= 0 ? x.type : "other", ts: +x.ts || 0 };
+      });
+  }
+  function saveReadList(a) { lsSet(READ_KEY, JSON.stringify(a.slice(0, READ_MAX))); }
+  function rememberRead(d) {
+    if (d.status !== "approved") return;
+    var id = String(d.id);
+    var a = readList().filter(function (x) { return x.id !== id; });
+    a.unshift({ id: id, title: d.title, author: d.author || "", type: typeOf(d), ts: Date.now() });
+    saveReadList(a);
+  }
+  function removeRead(id) { saveReadList(readList().filter(function (x) { return x.id !== id; })); }
+
+  function tileHtml(o, kind) {
+    var when = kind === "read"
+      ? t("strip_opened", { d: fmtDate(new Date(o.ts).toISOString()) })
+      : t("strip_added", { d: fmtDate(o.date) });
+    return '<li class="tile t-' + o.type + '"><button type="button" class="tile-open" data-act="open" data-id="' + esc(o.id) + '">' +
+      '<span class="tile-type">' + esc(t("spine_" + o.type)) + "</span>" +
+      '<span class="tile-title">' + esc(o.title) + "</span>" +
+      (o.author ? '<span class="tile-by">' + esc(o.author) + "</span>" : "") +
+      '<span class="tile-when">' + esc(when) + "</span></button>" +
+      (kind === "read" ? '<button type="button" class="tile-x" data-act="read-remove" data-id="' + esc(o.id) + '" aria-label="' + esc(t("cont_remove")) + '">&times;</button>' : "") +
+      "</li>";
+  }
+
+  function stripsWanted() {
+    var f = state.filters;
+    return state.view === "library" && !f.q && !f.type && !f.branch && !f.topic && !f.major && !f.lang;
+  }
+
+  function paintStrips() {
+    var box = $("#strips");
+    if (!box) return;
+    if (!stripsWanted()) { box.hidden = true; box.innerHTML = ""; return; }
+    var html = "";
+    var reads = readList().slice(0, READ_SHOW);
+    if (reads.length) {
+      html += '<div class="strip" id="stripRead"><div class="strip-head"><h2>' + esc(t("cont_title")) + '</h2>' +
+        '<button type="button" class="linkbtn" data-act="read-clear">' + esc(t("cont_clear")) + "</button></div>" +
+        '<ul class="tiles">' + reads.map(function (o) { return tileHtml(o, "read"); }).join("") + "</ul></div>";
+    }
+    if (recentRows && recentRows.length) {
+      html += '<div class="strip" id="stripNew"><div class="strip-head"><h2>' + esc(t("recent_title")) + "</h2></div>" +
+        '<ul class="tiles">' + recentRows.map(function (d) {
+          return tileHtml({ id: String(d.id), title: d.title, author: d.author || "", type: typeOf(d), date: d.reviewed_at || d.created_at }, "new");
+        }).join("") + "</ul></div>";
+    }
+    box.innerHTML = html;
+    box.hidden = !html;
+  }
+
+  async function renderStrips() {
+    var box = $("#strips");
+    if (!box) return;
+    if (!stripsWanted()) { box.hidden = true; box.innerHTML = ""; return; }
+    var token = ++stripToken;
+    paintStrips();
+    if (recentRows) return;
+    var rows;
+    try { rows = await api.listRecent(RECENT_N); } catch (e) { rows = []; }
+    if (token !== stripToken || !$("#strips")) return;
+    rows.forEach(function (d) { cache.set(d.id, d); });
+    recentRows = rows;
+    paintStrips();
+  }
+
+  /* ================================================================
+     Cài như ứng dụng (PWA)
+     ================================================================ */
+  var installEvt = null;
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  }
+  function isIOS() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+  function canInstall() { return !isStandalone() && (!!installEvt || isIOS()); }
+
+  async function installApp() {
+    if (installEvt) {
+      var e = installEvt;
+      installEvt = null;
+      try { e.prompt(); await e.userChoice; } catch (err) { /* bỏ qua */ }
+      renderHeader();
+      return;
+    }
+    var dlg = $("#dlg");
+    dlg.className = "dlg";
+    dlg.innerHTML = '<form method="dialog"><h2>' + esc(t("install_title")) + "</h2>" + paras(t("install_manual")) +
+      '<div class="actions"><button class="btn primary" value="ok">' + esc(t("close")) + "</button></div></form>";
+    dlg.showModal();
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    installEvt = e;
+    renderHeader();
+  });
+  window.addEventListener("appinstalled", function () {
+    installEvt = null;
+    renderHeader();
+    toast(t("install_ok"));
+  });
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () { /* bỏ qua */ }); });
+  }
+
+  /* ================================================================
+     Trích dẫn ГОСТ và APA
+     ================================================================ */
+  var VN_FAMILY = ["nguyen", "tran", "le", "pham", "hoang", "huynh", "phan", "vu", "vo", "dang", "bui", "do", "ho", "ngo", "duong", "ly", "dinh", "truong", "luong", "trinh", "doan", "lam", "ta", "mai", "cao", "to", "dao"];
+  var CORP_RE = /^(nhóm|nhom|bộ môn|bo mon|khoa|trường|truong|đại học|dai hoc|liên chi|lien chi|ban |hội|hoi |câu lạc bộ|clb|группа|кафедра|коллектив|факультет|университет|team|group|department|faculty|university|committee)/i;
+
+  function plainLetters(w) { return w.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase(); }
+  function initialOf(w) {
+    return w.split("-").map(function (p) { return p ? p.charAt(0).toUpperCase() + "." : ""; }).filter(Boolean).join("-");
+  }
+
+  // Tách một tên người. Đoán thứ tự họ tên theo chữ viết và ngôn ngữ tài liệu, nên người dùng cần kiểm tra lại.
+  function parseAuthor(raw, docLang) {
+    var s = String(raw || "").replace(/\s+/g, " ").trim();
+    if (!s) return null;
+    var words = s.split(" ");
+    if (words.length > 4 || /\d/.test(s) || CORP_RE.test(s)) return { corp: true, full: s };
+    var inits = [], rest = [];
+    words.forEach(function (w) { (/^(\p{Lu}\.){1,3}$/u.test(w) ? inits : rest).push(w); });
+    var family, initials = "";
+    if (inits.length) {
+      family = rest.join(" ");
+      if (!family) return { corp: true, full: s };
+      initials = inits.join("").replace(/\./g, "").split("").map(function (c) { return c + "."; }).join(" ");
+    } else if (words.length === 1) {
+      family = s;
+    } else {
+      var cyr = /[\u0400-\u04FF]/.test(s);
+      var familyFirst;
+      if (cyr) familyFirst = /(вич|вна|ична|ьич|оглы|кызы)$/i.test(words[words.length - 1]) && words.length >= 3;
+      else familyFirst = docLang === "vi" || (words.length >= 3 && VN_FAMILY.indexOf(plainLetters(words[0])) >= 0);
+      var given;
+      if (familyFirst) { family = words[0]; given = words.slice(1); }
+      else { family = words[words.length - 1]; given = words.slice(0, -1); }
+      initials = given.map(initialOf).join(" ");
+    }
+    return { corp: false, family: family, initials: initials, full: s };
+  }
+
+  function parseAuthors(d) {
+    var parts = String(d.author || "").split(/\s*[;,]\s*|\s+(?:và|and|и|&)\s+/i);
+    var out = [], more = false;
+    parts.forEach(function (p) {
+      p = p.trim();
+      if (!p) return;
+      if (/^(и др\.?|et al\.?|cs\.?|và cộng sự|vcs\.?)$/i.test(p)) { more = true; return; }
+      var a = parseAuthor(p, d.doc_lang);
+      if (a) out.push(a);
+    });
+    return { list: out, more: more };
+  }
+
+  function docUrl(d) { return location.href.split("#")[0] + "#/doc/" + encodeURIComponent(d.id); }
+  function yearOf(d) { var m = /^(\d{4})/.exec(d.produced_date || ""); return m ? m[1] : ""; }
+  function accessDate() {
+    var n = new Date();
+    return String(n.getDate()).padStart(2, "0") + "." + String(n.getMonth() + 1).padStart(2, "0") + "." + n.getFullYear();
+  }
+  function noDot(s) { return String(s).replace(/\.+$/, ""); }
+  function endDot(s) { return /[.?!]$/.test(s) ? s : s + "."; }
+
+  // ГОСТ Р 7.0.100-2018, ресурс удалённого доступа. Cơ sở dữ liệu không có nhà xuất bản và số trang, nên bỏ hai phần đó.
+  function citeGost(d, h) {
+    var E = h ? esc : String;
+    var au = parseAuthors(d), A = au.list;
+    var title = noDot(String(d.title || "").trim());
+    var head = "", resp = "";
+    if (A.length) {
+      resp = A.slice(0, 3).map(function (a) { return a.corp ? a.full : (a.initials ? a.initials + " " : "") + a.family; }).join(", ");
+      if (A.length > 3 || au.more) resp += " [и др.]";
+      if (A.length <= 3 && !au.more && !A[0].corp) head = A[0].family + (A[0].initials ? ", " + A[0].initials : "") + " ";
+    }
+    var parts = [E(head) + E(title) + (resp ? " / " + E(resp) : "")];
+    var y = yearOf(d);
+    if (y) parts.push(E(y));
+    parts.push("Текст : электронный // " + E(setting("site_name")) + " : [сайт]");
+    parts.push("URL: " + E(docUrl(d)) + " (дата обращения: " + accessDate() + ")");
+    var out = parts[0];
+    for (var i = 1; i < parts.length; i++) out += (/[?!]$/.test(out) ? " – " : ". – ") + parts[i].replace(/\.+$/, "");
+    return noDot(out) + ".";
+  }
+
+  // APA 7, страница на сайте.
+  function citeApa(d, h) {
+    var E = h ? esc : String;
+    var I = h ? function (s) { return "<i>" + esc(s) + "</i>"; } : String;
+    var A = parseAuthors(d).list;
+    var names = A.map(function (a) { return a.corp ? a.full : a.family + (a.initials ? ", " + a.initials : ""); });
+    var by = "";
+    if (names.length === 1) by = names[0];
+    else if (names.length === 2) by = names[0] + ", & " + names[1];
+    else if (names.length > 2) by = names.slice(0, -1).join(", ") + ", & " + names[names.length - 1];
+    var y = yearOf(d) || "n.d.";
+    var title = endDot(String(d.title || "").trim());
+    var site = endDot(setting("site_name"));
+    var tail = E(site) + " " + E(docUrl(d));
+    if (by) return E(endDot(by)) + " (" + E(y) + "). " + I(title) + " " + tail;
+    return I(title) + " (" + E(y) + "). " + tail;
+  }
+
+  var citeDoc = null;
+  function citeStyle() { return lsGet("lib_cite") === "apa" ? "apa" : "gost"; }
+  function paintCite() {
+    var box = $("#citeText");
+    if (!box || !citeDoc) return;
+    var st = citeStyle();
+    box.innerHTML = st === "apa" ? citeApa(citeDoc, true) : citeGost(citeDoc, true);
+    ["gost", "apa"].forEach(function (k) {
+      var b = $('[data-act="cite-style"][data-style="' + k + '"]');
+      if (b) b.setAttribute("aria-pressed", k === st ? "true" : "false");
+    });
+  }
+  function citeBlock() {
+    return '<div class="cite"><div class="cite-head"><h3>' + esc(t("cite_title")) + "</h3>" +
+      '<div class="seg" role="group" aria-label="' + esc(t("cite_group")) + '">' +
+      '<button type="button" class="seg-b" data-act="cite-style" data-style="gost">ГОСТ</button>' +
+      '<button type="button" class="seg-b" data-act="cite-style" data-style="apa">APA</button></div></div>' +
+      '<p class="cite-text" id="citeText"></p>' +
+      '<div class="cite-actions"><button type="button" class="btn small" data-act="cite-copy">' + esc(t("cite_copy")) + "</button></div>" +
+      '<p class="hint">' + esc(t("cite_note")) + "</p></div>";
+  }
+
+  async function copyRich(text, html) {
+    if (navigator.clipboard && window.ClipboardItem && navigator.clipboard.write) {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({
+          "text/plain": new Blob([text], { type: "text/plain" }),
+          "text/html": new Blob([html], { type: "text/html" })
+        })]);
+        return;
+      } catch (e) { /* thử cách đơn giản hơn */ }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(text); return; } catch (e) { /* thử cách cũ */ }
+    }
+    var host = document.querySelector("dialog[open]") || document.body;
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;left:0;top:0;opacity:0";
+    host.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove();
+    if (!ok) throw new Error("copy");
+  }
+
   /* ================================================================
      Hộp đọc tài liệu
      ================================================================ */
@@ -885,18 +1169,20 @@
   }
 
   async function openDoc(id) {
-    var d = cache.get(id);
+    var d = cache.get(id), gone = false;
     if (!d) {
-      try { d = await api.getDoc(id); } catch (e) { d = null; }
+      try { d = await api.getDoc(id); gone = !d; } catch (e) { d = null; }
     }
-    if (!d) { toast(t("not_found"), true); if (location.hash.indexOf("#/doc/") === 0) location.hash = "#/"; return; }
+    if (!d) { if (gone) removeRead(id); toast(t("not_found"), true); if (location.hash.indexOf("#/doc/") === 0) location.hash = "#/"; return; }
     cache.set(d.id, d);
+    rememberRead(d);
+    citeDoc = d.status === "approved" ? d : null;
     var dlg = $("#reader");
     function row(label, val) { return val ? "<div><dt>" + esc(label) + "</dt><dd>" + esc(val) + "</dd></div>" : ""; }
     var meta =
       row(t("m_author"), d.author) +
       row(t("m_poster"), d.uploader_name) +
-      row(t("m_produced"), fmtDate(d.produced_date)) +
+      row(t("m_produced"), yearOf(d)) +
       row(t("m_uploaded"), fmtDate(d.created_at)) +
       row(t("m_type"), t("type_" + typeOf(d))) +
       row(t("m_branch"), termName("branches", d.branch) || t("branch_none")) +
@@ -914,10 +1200,12 @@
       (d.status !== "approved" ? '<span class="status ' + d.status + '">' + esc(t("status_" + d.status)) + "</span>" : "") +
       "<dl>" + meta + "</dl>" +
       (d.description ? '<p class="desc-full">' + esc(d.description) + "</p>" : "") +
+      (citeDoc ? citeBlock() : "") +
       '<p class="note">' + esc(t("rights_note")) + "</p>" +
       '<div class="side-actions"><button class="btn primary" data-act="download" data-id="' + esc(d.id) + '">' + esc(t("download")) + "</button>" +
       '<a class="btn" id="rTab" target="_blank" rel="noopener" hidden>' + esc(t("open_new_tab")) + "</a></div></aside></div>";
     if (!dlg.open) dlg.showModal();
+    paintCite();
 
     var view = $("#rView", dlg);
     var kind = previewKind(d);
@@ -993,8 +1281,8 @@
      ================================================================ */
   function metaFields(p, v, poster) {
     var dateField =
-      '<div class="field"><label for="' + p + 'Date">' + esc(t("f_produced")) + ' <span class="req" id="' + p + 'ReqDate">*</span></label>' +
-      '<input id="' + p + 'Date" type="date" max="' + todayISO() + '" value="' + esc(v.produced_date || "") + '"></div>';
+      '<div class="field"><label for="' + p + 'Year">' + esc(t("f_produced")) + ' <span class="req" id="' + p + 'ReqYear">*</span></label>' +
+      '<input id="' + p + 'Year" type="number" inputmode="numeric" min="1900" max="' + new Date().getFullYear() + '" step="1" placeholder="' + new Date().getFullYear() + '" value="' + esc(yearOf(v)) + '"></div>';
     var dateRow = poster
       ? '<div class="row2"><div class="field"><label for="' + p + 'Poster">' + esc(t("f_poster")) + '</label><input id="' + p + 'Poster" type="text" readonly value="' + esc(poster) + '"></div>' + dateField + "</div>"
       : dateField;
@@ -1020,7 +1308,7 @@
     function sync() {
       var acad = $("#" + p + "Type").value !== "other";
       $("#" + p + "ReqAuthor").hidden = !acad;
-      $("#" + p + "ReqDate").hidden = !acad;
+      $("#" + p + "ReqYear").hidden = !acad;
       $("#" + p + "ReqMajor").hidden = !acad;
       $("#" + p + "TypeHint").textContent = t("type_" + $("#" + p + "Type").value + "_hint");
     }
@@ -1033,7 +1321,7 @@
       title: $("#" + p + "Title").value.trim(),
       doc_type: $("#" + p + "Type").value,
       author: $("#" + p + "Author").value.trim(),
-      produced_date: $("#" + p + "Date").value || null,
+      produced_year: $("#" + p + "Year").value.trim(),
       branch: $("#" + p + "Branch").value || null,
       topic: $("#" + p + "Topic").value || null,
       major: $("#" + p + "Major").value || null,
@@ -1046,8 +1334,15 @@
     var acad = m.doc_type !== "other";
     if (m.title.length < 3) return t("up_err_title");
     if (acad && !m.author) return t("up_err_author");
-    if (acad && !m.produced_date) return t("up_err_date");
-    if (m.produced_date && m.produced_date > todayISO()) return t("up_err_date_future");
+    var yr = m.produced_year;
+    if (acad && !yr) return t("up_err_date");
+    if (yr) {
+      if (!/^\d{4}$/.test(yr) || +yr < 1900) return t("up_err_year_bad");
+      if (+yr > new Date().getFullYear()) return t("up_err_date_future");
+      m.produced_date = yr + "-01-01";
+    } else {
+      m.produced_date = null;
+    }
     if (!m.topic) return t("up_err_topic");
     if (acad && !m.major) return t("up_err_major");
     return "";
@@ -1600,6 +1895,17 @@
     open: function (el) { location.hash = "#/doc/" + encodeURIComponent(el.dataset.id); },
     download: function (el) { downloadDoc(el.dataset.id); },
     more: function () { loadList(false); },
+    "read-remove": function (el) { removeRead(el.dataset.id); paintStrips(); },
+    "read-clear": function () { saveReadList([]); paintStrips(); },
+    install: function () { installApp(); },
+    "cite-style": function (el) { lsSet("lib_cite", el.dataset.style === "apa" ? "apa" : "gost"); paintCite(); },
+    "cite-copy": async function () {
+      if (!citeDoc) return;
+      var apa = citeStyle() === "apa";
+      var text = apa ? citeApa(citeDoc, false) : citeGost(citeDoc, false);
+      var html = apa ? citeApa(citeDoc, true) : citeGost(citeDoc, true);
+      try { await copyRich(text, "<p>" + html + "</p>"); toast(t("cite_copied")); } catch (e) { toast(t("cite_fail"), true); }
+    },
     "close-reader": function () { closeReader(); },
     approve: function (el) { adminReview(el.dataset.id, "approved"); },
     reject: function (el) { adminReview(el.dataset.id, "rejected"); },
@@ -1649,6 +1955,7 @@
   });
 
   $("#reader").addEventListener("close", function () {
+    paintStrips();
     if (location.hash.indexOf("#/doc/") === 0) { returning = true; location.hash = prevHash; }
   });
   window.addEventListener("hashchange", function () { route(false); });
