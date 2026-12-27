@@ -410,3 +410,16 @@ dialog::backdrop { background: rgba(14, 18, 64, .62); }
   .tiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
   .tile { scroll-snap-align: start; }
 }
+
+/* ---------- Trích dẫn theo trường ---------- */
+.cite-opts { display: grid; gap: 8px; }
+.cite-f label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
+.cite-f select, .cite-f input[type="text"] { min-height: 36px; padding: 5px 8px; font-size: 14px; }
+.cite-tpl { margin: 0; font-size: 13px; color: var(--muted); }
+.cite-x { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cite-x[hidden], .cite-opts[hidden] { display: none; }
+.cite-text { user-select: text; cursor: text; }
+.cite-text:focus-visible { outline: 3px solid var(--blue-mid); outline-offset: 2px; }
+.cite-miss { margin: 0; padding: 6px 10px; font-size: 13.5px; background: #FFF6D6; border-left: 4px solid var(--yellow); color: var(--ink); }
+.cite-miss[hidden] { display: none; }
+@media (max-width: 420px) { .cite-x { grid-template-columns: 1fr; } }

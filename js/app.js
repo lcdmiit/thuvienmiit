@@ -1070,26 +1070,111 @@
   function noDot(s) { return String(s).replace(/\.+$/, ""); }
   function endDot(s) { return /[.?!]$/.test(s) ? s : s + "."; }
 
-  // ГОСТ Р 7.0.100-2018, ресурс удалённого доступа. Cơ sở dữ liệu không có nhà xuất bản và số trang, nên bỏ hai phần đó.
-  function citeGost(d, h) {
-    var E = h ? esc : String;
-    var au = parseAuthors(d), A = au.list;
-    var title = noDot(String(d.title || "").trim());
-    var head = "", resp = "";
-    if (A.length) {
-      resp = A.slice(0, 3).map(function (a) { return a.corp ? a.full : (a.initials ? a.initials + " " : "") + a.family; }).join(", ");
-      if (A.length > 3 || au.more) resp += " [и др.]";
-      if (A.length <= 3 && !au.more && !A[0].corp) head = A[0].family + (A[0].initials ? ", " + A[0].initials : "") + " ";
-    }
-    var parts = [E(head) + E(title) + (resp ? " / " + E(resp) : "")];
-    var y = yearOf(d);
-    if (y) parts.push(E(y));
-    parts.push("Текст : электронный // " + E(setting("site_name")) + " : [сайт]");
-    parts.push("URL: " + E(docUrl(d)) + " (дата обращения: " + accessDate() + ")");
-    var out = parts[0];
-    for (var i = 1; i < parts.length; i++) out += (/[?!]$/.test(out) ? " – " : ". – ") + parts[i].replace(/\.+$/, "");
-    return noDot(out) + ".";
+  // ГОСТ Р 7.0.100-2018 theo mẫu của trường (xem js/citation-templates.js).
+  // Trả về { text, missing }: missing là danh sách ô bắt buộc còn trống.
+  function citeVariant() {
+    var u = citeUniObj();
+    return window.CITE_VARIANTS[u.variant || "base"] || window.CITE_VARIANTS.base;
   }
+  function pageWord(d) { return d.doc_lang === "en" ? "p." : "с."; }
+  function rangeWord(d) { return d.doc_lang === "en" ? "P." : "С."; }
+
+  function gostBuild(d, h, v, kind, x) {
+    var E = h ? esc : String;
+    x = x || {};
+    var au = parseAuthors(d), A = au.list, n = A.length;
+    var title = noDot(String(d.title || "").trim());
+    var y = yearOf(d);
+    var missing = [];
+    var dash = v.dash;
+
+    function ini(a) { return a.corp ? a.full : (a.initials ? a.initials + " " : "") + a.family; }
+    var head = "", resp = "";
+    if (n) {
+      if (au.more || n >= 5) resp = A.slice(0, 3).map(ini).join(", ") + (d.doc_lang === "en" ? " [et al.]" : " [и др.]");
+      else resp = A.map(ini).join(", ");
+      if (n <= 3 && !au.more && !A[0].corp) head = A[0].family + (A[0].initials ? (v.comma ? ", " : " ") + A[0].initials : "") + " ";
+    }
+    function val(k) { return String(x[k] == null ? "" : x[k]).replace(/\s+/g, " ").trim(); }
+    function need(k) { var s = val(k); if (!s) missing.push(k); return s; }
+    function first(extra, respText) {
+      var r = respText == null ? resp : respText;
+      return E(head) + E(title) + (extra ? " " + extra : "") + (r ? " / " + E(r) : "");
+    }
+    function pubArea() {
+      var city = need("city"), pub = need("publisher");
+      var s = E(city);
+      if (pub) s += (city ? " : " : "") + E(pub);
+      if (y) s += (s ? ", " : "") + E(y);
+      return s;
+    }
+    function range(k) { var r = need(k); return r ? rangeWord(d) + " " + E(r.replace(/\s*[-–—]\s*/g, "–")) : ""; }
+    function pages() { var p = need("pages"); return p ? E(p) + " " + pageWord(d) : ""; }
+
+    var parts = [];
+    if (!y && kind !== "web") missing.push("year");
+
+    if (kind === "book") {
+      parts = [first(), pubArea(), pages()];
+    } else if (kind === "thesis") {
+      var degree = need("degree"), spec = val("spec"), adv = val("advisor");
+      var a0 = A[0];
+      if (v.thesis === "short") {
+        var dg = degree.split(" ").map(function (w) { return window.CITE_DEGREE_ABBR[w.toLowerCase()] || w; }).join(" ");
+        var f2 = E(head) + E(title) + " : дис. … " + E(dg) + (spec ? " : специальность " + E(spec) : "") + (a0 ? " / " + E(ini(a0)) : "");
+        parts = [f2, E(val("city")) + (y ? ", " + E(y) : ""), pages()];
+      } else {
+        var f1 = E(head) + E(title) + " : диссертация ... " + E(degree) + (spec ? " : " + E(spec) : "") +
+          (a0 ? " / " + E(a0.corp ? a0.full : a0.full) : "") + (adv ? " ; науч. рук. " + E(adv) : "");
+        parts = [f1, E(val("city")) + (y ? ", " + E(y) : ""), pages()];
+      }
+      need("city");
+    } else if (kind === "journal") {
+      var jn = need("journal");
+      var vol = val("volume"), iss = val("issue"), vi = [];
+      var en = d.doc_lang === "en";
+      if (vol) vi.push((en ? "Vol. " : "Т. ") + vol);
+      if (iss) vi.push((en ? "No. " : "№ ") + iss);
+      parts = [first() + " // " + E(jn), E(y)];
+      if (vi.length) parts.push(E(vi.join(", ")));
+      parts.push(range("pagerange"));
+    } else if (kind === "collection") {
+      var cn = need("collection"), vol2 = val("volume");
+      parts = [first() + " // " + E(cn), pubArea()];
+      if (vol2) parts.push(E((d.doc_lang === "en" ? "Vol. " : "Т. ") + vol2));
+      parts.push(range("pagerange"));
+    } else if (kind === "newspaper") {
+      var pn = need("paper"), dt = need("date");
+      parts = [first() + " // " + E(pn), E(y), E(dt), range("pagerange")];
+    } else {
+      // trang trên thư viện này
+      var site = E(setting("site_name")) + (v.siteTag ? " : [сайт]" : "");
+      var url = "URL: " + E(docUrl(d)) + " (дата обращения: " + accessDate() + ")";
+      if (v.yearPos === "work") {
+        parts = [first()];
+        if (y) parts.push(E(y));
+        parts.push((v.textMark ? "Текст : электронный // " : "// ") + site);
+      } else if (v.textMark) {
+        parts = [first(), "Текст : электронный // " + site];
+        if (y) parts.push(E(y));
+      } else {
+        parts = [first() + " // " + site];
+        if (y) parts.push(E(y));
+      }
+      parts.push(url);
+    }
+
+    parts = parts.filter(function (p) { return p; });
+    var out = parts[0] || "";
+    for (var i = 1; i < parts.length; i++) {
+      out += (/[?!]$/.test(out) ? " " + dash + " " : ". " + dash + " ") + parts[i].replace(/\.+$/, "");
+    }
+    // bỏ trùng ô thiếu
+    var seen = {};
+    missing = missing.filter(function (k) { if (seen[k]) return false; seen[k] = 1; return true; });
+    return { text: noDot(out) + ".", missing: missing };
+  }
+  function citeGost(d, h) { return gostBuild(d, h, citeVariant(), citeKind, citeX).text; }
 
   // APA 7, страница на сайте.
   function citeApa(d, h) {
@@ -1109,27 +1194,111 @@
     return I(title) + " (" + E(y) + "). " + tail;
   }
 
-  var citeDoc = null;
+  var citeDoc = null, citeKind = "web", citeX = {}, citeEdited = false;
   function citeStyle() { return lsGet("lib_cite") === "apa" ? "apa" : "gost"; }
+  function citeUniObj() {
+    var id = lsGet("lib_cite_uni"), list = window.CITE_UNIS, i;
+    for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return list[0];
+  }
+  function uniName(u) { return u.id === "base" ? t("cite_uni_base") : u.name; }
+  function citeCurrent(h) {
+    if (citeStyle() === "apa") return { text: citeApa(citeDoc, h), missing: [] };
+    return gostBuild(citeDoc, h, citeVariant(), citeKind, citeX);
+  }
+  function paintCiteForm() {
+    var host = $("#citeX");
+    if (!host) return;
+    var fields = window.CITE_KINDS[citeKind] || [];
+    host.innerHTML = fields.map(function (f) {
+      var id = "cx_" + f.k;
+      return '<div class="cite-f"><label for="' + id + '">' + esc(t("cf_" + f.k)) + (f.req ? " *" : "") + "</label>" +
+        '<input type="text" id="' + id + '" data-cx="' + f.k + '" placeholder="' + esc(f.ph) + '"' +
+        (f.num ? ' inputmode="numeric"' : "") + ' autocomplete="off" value="' + esc(citeX[f.k] || "") + '"></div>';
+    }).join("");
+    host.hidden = !fields.length || citeStyle() === "apa";
+  }
   function paintCite() {
     var box = $("#citeText");
     if (!box || !citeDoc) return;
     var st = citeStyle();
-    box.innerHTML = st === "apa" ? citeApa(citeDoc, true) : citeGost(citeDoc, true);
+    var r = citeCurrent(true);
+    box.innerHTML = r.text;
+    citeEdited = false;
+    var ed = $("#citeEdit"); if (ed) ed.hidden = true;
+    var miss = $("#citeMiss");
+    if (miss) {
+      miss.hidden = !r.missing.length;
+      miss.textContent = r.missing.length ? t("cite_missing", { list: r.missing.map(function (k) { return t("cf_" + k); }).join(", ") }) : "";
+    }
     ["gost", "apa"].forEach(function (k) {
       var b = $('[data-act="cite-style"][data-style="' + k + '"]');
       if (b) b.setAttribute("aria-pressed", k === st ? "true" : "false");
     });
+    var opts = $("#citeOpts"); if (opts) opts.hidden = st === "apa";
+    var tpl = $("#citeTpl");
+    if (tpl) {
+      var u = citeUniObj(), s;
+      if (st === "apa") s = t("cite_tpl_apa");
+      else if (u.id === "base") s = t("cite_tpl_base");
+      else if (u.variant) s = t("cite_tpl_own", { name: u.name });
+      else s = t("cite_tpl_pending", { name: u.name });
+      tpl.textContent = t("cite_tpl", { name: s });
+    }
+    paintCiteForm();
   }
   function citeBlock() {
+    var uni = window.CITE_UNIS.map(function (u) {
+      return '<option value="' + esc(u.id) + '">' + esc(uniName(u)) + (u.id !== "base" && !u.variant ? " (" + esc(t("cite_sfx_base")) + ")" : "") + "</option>";
+    }).join("");
+    var kinds = Object.keys(window.CITE_KINDS).map(function (k) {
+      return '<option value="' + k + '">' + esc(t("ck_" + k)) + "</option>";
+    }).join("");
     return '<div class="cite"><div class="cite-head"><h3>' + esc(t("cite_title")) + "</h3>" +
       '<div class="seg" role="group" aria-label="' + esc(t("cite_group")) + '">' +
       '<button type="button" class="seg-b" data-act="cite-style" data-style="gost">ГОСТ</button>' +
       '<button type="button" class="seg-b" data-act="cite-style" data-style="apa">APA</button></div></div>' +
-      '<p class="cite-text" id="citeText"></p>' +
+      '<div class="cite-opts" id="citeOpts">' +
+      '<div class="cite-f"><label for="citeUni">' + esc(t("cite_uni")) + '</label><select id="citeUni">' + uni + "</select></div>" +
+      '<div class="cite-f"><label for="citeKind">' + esc(t("cite_kind")) + '</label><select id="citeKind">' + kinds + "</select></div></div>" +
+      '<p class="cite-tpl" id="citeTpl"></p>' +
+      '<div class="cite-x" id="citeX"></div>' +
+      '<p class="cite-text" id="citeText" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="' + esc(t("cite_title")) + '"></p>' +
+      '<p class="cite-miss" id="citeMiss" role="status" hidden></p>' +
+      '<p class="hint" id="citeEdit" hidden>' + esc(t("cite_edited")) + "</p>" +
       '<div class="cite-actions"><button type="button" class="btn small" data-act="cite-copy">' + esc(t("cite_copy")) + "</button></div>" +
       '<p class="hint">' + esc(t("cite_note")) + "</p></div>";
   }
+  function citeSyncSelects() {
+    var u = $("#citeUni"), k = $("#citeKind");
+    if (u) u.value = citeUniObj().id;
+    if (k) k.value = citeKind;
+  }
+  document.addEventListener("input", function (e) {
+    var el = e.target;
+    if (!el || !el.closest) return;
+    if (el.matches("[data-cx]")) {
+      citeX[el.dataset.cx] = el.value;
+      var r = citeCurrent(true);
+      var box = $("#citeText"); if (box) box.innerHTML = r.text;
+      citeEdited = false;
+      var ed = $("#citeEdit"); if (ed) ed.hidden = true;
+      var miss = $("#citeMiss");
+      if (miss) {
+        miss.hidden = !r.missing.length;
+        miss.textContent = r.missing.length ? t("cite_missing", { list: r.missing.map(function (k) { return t("cf_" + k); }).join(", ") }) : "";
+      }
+    } else if (el.id === "citeText") {
+      citeEdited = true;
+      var ed2 = $("#citeEdit"); if (ed2) ed2.hidden = false;
+    }
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (!el || !el.id) return;
+    if (el.id === "citeUni") { lsSet("lib_cite_uni", el.value); paintCite(); }
+    else if (el.id === "citeKind") { citeKind = window.CITE_KINDS[el.value] ? el.value : "web"; paintCite(); }
+  });
 
   async function copyRich(text, html) {
     if (navigator.clipboard && window.ClipboardItem && navigator.clipboard.write) {
@@ -1177,6 +1346,7 @@
     cache.set(d.id, d);
     rememberRead(d);
     citeDoc = d.status === "approved" ? d : null;
+    citeKind = "web"; citeX = {}; citeEdited = false;
     var dlg = $("#reader");
     function row(label, val) { return val ? "<div><dt>" + esc(label) + "</dt><dd>" + esc(val) + "</dd></div>" : ""; }
     var meta =
@@ -1206,6 +1376,7 @@
       '<a class="btn" id="rTab" target="_blank" rel="noopener" hidden>' + esc(t("open_new_tab")) + "</a></div></aside></div>";
     if (!dlg.open) dlg.showModal();
     paintCite();
+    citeSyncSelects();
 
     var view = $("#rView", dlg);
     var kind = previewKind(d);
@@ -1901,9 +2072,11 @@
     "cite-style": function (el) { lsSet("lib_cite", el.dataset.style === "apa" ? "apa" : "gost"); paintCite(); },
     "cite-copy": async function () {
       if (!citeDoc) return;
-      var apa = citeStyle() === "apa";
-      var text = apa ? citeApa(citeDoc, false) : citeGost(citeDoc, false);
-      var html = apa ? citeApa(citeDoc, true) : citeGost(citeDoc, true);
+      var text, html;
+      var box = $("#citeText");
+      if (citeEdited && box) { text = box.textContent.trim(); html = esc(text); }
+      else { text = citeCurrent(false).text; html = citeCurrent(true).text; }
+      if (citeStyle() === "apa" && !citeEdited) html = citeApa(citeDoc, true);
       try { await copyRich(text, "<p>" + html + "</p>"); toast(t("cite_copied")); } catch (e) { toast(t("cite_fail"), true); }
     },
     "close-reader": function () { closeReader(); },
