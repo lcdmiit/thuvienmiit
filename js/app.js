@@ -256,6 +256,10 @@
         return wait({ user: user, needsConfirm: false });
       },
       signOut: function () { user = null; return wait(); },
+      signInGoogle: function () {
+        user = { id: "u-google-demo", email: "google.demo@example.com", name: "Google Demo", role: "user" };
+        return wait(user);
+      },
       list: function (o) {
         var q = (o.q || "").toLowerCase();
         var rows = docs.filter(function (d) {
@@ -417,6 +421,12 @@
         return { user: null, needsConfirm: true };
       },
       signOut: async function () { await sb.auth.signOut(); },
+      // Trình duyệt chuyển sang trang Google, rồi quay lại đúng địa chỉ này. Hàm trả về null vì chưa có người dùng ngay.
+      signInGoogle: async function () {
+        var r = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+        fail(r.error);
+        return null;
+      },
 
       list: async function (o) {
         var q = sb.from("documents").select("*", { count: "exact" }).eq("status", "approved");
@@ -638,7 +648,7 @@
     document.documentElement.lang = lang;
     document.title = setting("site_name");
     $(".skip").textContent = t("nav_all");
-    $("#foot").innerHTML = '<div class="wrap foot-in"><span class="seal-badge"><img src="assets/lcd-miit-logo.jpg" alt="" width="76" height="76"></span><p>' + esc(setting("footer")) + "</p></div>";
+    $("#foot").innerHTML = '<div class="wrap foot-in"><span class="seal-badge"><img src="assets/lcd-miit-logo.jpg" alt="" width="76" height="76"></span><p>' + esc(setting("footer")) + ' <a class="foot-link" href="privacy.html">' + esc(t("nav_privacy")) + "</a></p></div>";
     var b = $("#demoBanner");
     if (DEMO) { b.hidden = false; b.textContent = t("demo_banner"); }
     renderHeader();
@@ -673,6 +683,8 @@
     });
   }
 
+  var GOOGLE_ICON = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+
   function openAuth(mode) {
     var dlg = $("#dlg");
     dlg.className = "dlg";
@@ -680,6 +692,8 @@
     dlg.innerHTML =
       '<form id="authForm" novalidate>' +
       "<h2>" + esc(reg ? t("auth_register_title") : t("auth_login_title")) + "</h2>" +
+      '<button type="button" class="btn google" id="aGoogle">' + GOOGLE_ICON + esc(t("auth_google")) + "</button>" +
+      '<p class="or" aria-hidden="true"><span>' + esc(t("auth_or")) + "</span></p>" +
       (reg ? '<div class="field"><label for="aName">' + esc(t("auth_name")) + '</label><input id="aName" type="text" maxlength="100" autocomplete="name" required><p class="hint">' + esc(t("auth_name_hint")) + "</p></div>" : "") +
       '<div class="field"><label for="aEmail">' + esc(t("auth_email")) + '</label><input id="aEmail" type="email" autocomplete="email" required></div>' +
       '<div class="field"><label for="aPass">' + esc(t("auth_password")) + '</label><input id="aPass" type="password" minlength="8" autocomplete="' + (reg ? "new-password" : "current-password") + '" required>' +
@@ -689,6 +703,25 @@
       '<button type="button" class="switch" id="aSwitch">' + esc(reg ? t("auth_switch_login") : t("auth_switch_register")) + "</button></form>";
     $("[data-close]", dlg).onclick = function () { dlg.close(); };
     $("#aSwitch", dlg).onclick = function () { openAuth(reg ? "login" : "register"); };
+    $("#aGoogle", dlg).onclick = async function () {
+      var err = $("#aErr", dlg), btn = this;
+      err.textContent = "";
+      btn.disabled = true;
+      try {
+        var gu = await api.signInGoogle();
+        if (gu) {
+          setUser(gu);
+          dlg.close();
+          toast(t("auth_welcome"));
+          renderHeader();
+          route(true);
+          paintComments();
+        }
+      } catch (ex) {
+        err.textContent = t("auth_google_fail");
+        btn.disabled = false;
+      }
+    };
     $("#authForm", dlg).onsubmit = async function (e) {
       e.preventDefault();
       var err = $("#aErr", dlg), go = $("#aGo", dlg);
@@ -2419,14 +2452,20 @@
     } else {
       try {
         await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
-        api = makeSupabase(window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY));
+        api = makeSupabase(window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { flowType: "pkce" } }));
       } catch (e) {
         renderChrome();
         $("#main").innerHTML = '<section class="wrap page"><p class="lead">' + esc(t("error_load")) + "</p></section>";
         return;
       }
     }
+    var oauthBack = /[?&](code|error)=/.test(location.search);
     try { setUser(await api.init()); } catch (e) { setUser(null); }
+    if (oauthBack) {
+      // Dọn "?code=..." khỏi thanh địa chỉ để không làm rối địa chỉ trang
+      history.replaceState(null, "", location.pathname + location.hash);
+      setTimeout(function () { if (state.user) toast(t("auth_welcome")); else toast(t("auth_google_fail"), true); }, 400);
+    }
     try { await reloadConfig(); } catch (e) { toast(t("error_load"), true); }
     renderChrome();
     route(true);

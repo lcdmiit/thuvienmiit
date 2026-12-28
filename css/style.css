@@ -449,3 +449,10 @@ fieldset.trans legend { padding: 0 6px; font-weight: 500; font-size: 15px; }
 .c-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .c-foot .hint { margin: 0; }
 .c-login p { margin: 0 0 8px; font-size: 14.5px; }
+
+/* Đăng nhập bằng Google */
+.btn.google { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: var(--ink); border: 1px solid var(--rule); }
+.btn.google:hover { background: var(--tint); }
+.dlg .or { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; color: var(--muted); font-size: 13.5px; }
+.dlg .or::before, .dlg .or::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.foot-link { color: inherit; margin-left: 10px; white-space: nowrap; }
