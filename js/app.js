@@ -2411,7 +2411,9 @@
   }
 
   async function boot() {
-    renderChrome();
+    // Bản thật: chưa vẽ thanh tab ngay, để khỏi nháy danh sách trường mặc định trước khi tải dữ liệu từ Supabase.
+    if (DEMO) renderChrome();
+    else $("#main").innerHTML = '<section class="wrap page"><p class="msg">' + esc(t("loading")) + "</p></section>";
     if (DEMO) {
       api = makeDemo();
     } else {
@@ -2419,6 +2421,7 @@
         await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
         api = makeSupabase(window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY));
       } catch (e) {
+        renderChrome();
         $("#main").innerHTML = '<section class="wrap page"><p class="lead">' + esc(t("error_load")) + "</p></section>";
         return;
       }
