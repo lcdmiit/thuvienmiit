@@ -423,3 +423,29 @@ dialog::backdrop { background: rgba(14, 18, 64, .62); }
 .cite-miss { margin: 0; padding: 6px 10px; font-size: 13.5px; background: #FFF6D6; border-left: 4px solid var(--yellow); color: var(--ink); }
 .cite-miss[hidden] { display: none; }
 @media (max-width: 420px) { .cite-x { grid-template-columns: 1fr; } }
+
+/* Mô tả theo ngôn ngữ và nút Dịch gợi ý */
+fieldset.trans { border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px 6px; margin: 0; display: grid; gap: 10px; }
+fieldset.trans legend { padding: 0 6px; font-weight: 500; font-size: 15px; }
+.trans-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.trans-bar .btn .ico { margin-right: 6px; vertical-align: -3px; }
+.trans-bar progress { width: 140px; height: 8px; accent-color: var(--blue); }
+.trans-status { margin: 0; min-height: 1.2em; }
+.trans-warn { margin: 0; padding: 8px 12px; background: #FFF6D6; border-left: 3px solid var(--yellow); font-size: 14px; color: var(--ink); }
+.desc-note { margin: -6px 0 0; font-size: 13px; color: var(--muted); }
+
+/* Bình luận */
+.comments { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); display: grid; gap: 12px; }
+.c-head { margin: 0; font-size: 17px; }
+.c-head .n { color: var(--muted); font-weight: 400; }
+.c-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.c-item { border-left: 3px solid var(--rule); padding-left: 10px; }
+.c-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13.5px; color: var(--muted); }
+.c-meta strong { color: var(--ink); font-size: 14.5px; }
+.c-body { margin: 4px 0 0; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.c-empty { margin: 0; font-size: 14.5px; color: var(--muted); }
+#cForm { display: grid; gap: 8px; }
+#cForm textarea { width: 100%; min-height: 76px; resize: vertical; }
+.c-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.c-foot .hint { margin: 0; }
+.c-login p { margin: 0 0 8px; font-size: 14.5px; }

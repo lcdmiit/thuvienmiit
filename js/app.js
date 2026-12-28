@@ -158,7 +158,7 @@
   }
 
   /* ================================================================
-     Nội dung website (tên site, Chi đoàn, chủ đề, ngành học)
+     Nội dung website (tên site, trường, chủ đề, ngành học)
      ================================================================ */
   var site = { settings: clone(DEF.settings), branches: clone(DEF.branches), topics: clone(DEF.topics), majors: clone(DEF.majors) };
 
@@ -203,13 +203,24 @@
       sample({ id: "d1", title: "Phương pháp phần tử hữu hạn trong tính toán trục hộp giảm tốc", description: "Báo cáo nghiên cứu về mô hình hóa và kiểm tra bền cho trục của hộp giảm tốc hai cấp bằng phương pháp phần tử hữu hạn.", doc_type: "research", branch: "stankin", topic: "papers", major: "mechanical", doc_lang: "vi", author: "Nguyễn Văn An, Trần Thị Bình", uploader_name: "Lê Minh", produced_date: "2024-03-18", file_name: "pptu-truc-hop-giam-toc.txt", file_size: 20480, download_count: 42, created_at: ago(3) }),
       sample({ id: "d2", title: "Основы теории автоматического управления: конспект лекций", description: "Конспект по передаточным функциям, устойчивости и типовым регуляторам.", doc_type: "academic", branch: "stankin", topic: "lecture", major: "electrical", doc_lang: "ru", author: "Иванова Е. П.", uploader_name: "Нгуен Хоанг", produced_date: "2023-09-01", file_name: "tau-konspekt.txt", file_size: 1843200, download_count: 87, created_at: ago(6) }),
       sample({ id: "d3", title: "Machine Learning for Predictive Maintenance: A Survey", description: "A survey of methods for fault detection and remaining useful life estimation in rotating machinery.", doc_type: "research", branch: "", topic: "papers", major: "it", doc_lang: "en", author: "Maria Keller, Tomas Brandt", uploader_name: "Phạm Quốc Huy", produced_date: "2025-01-12", file_name: "ml-predictive-maintenance.txt", file_size: 3145728, download_count: 120, created_at: ago(10) }),
-      sample({ id: "d4", title: "Giáo trình Kinh tế vi mô (bản tóm tắt)", description: "Tóm tắt các chương về cung, cầu, chi phí sản xuất và cấu trúc thị trường.", doc_type: "academic", branch: "nhan-van", topic: "lecture", major: "economics", doc_lang: "vi", author: "Hoàng Thị Lan", uploader_name: "Lê Minh", produced_date: "2022-02-20", file_name: "kinh-te-vi-mo.txt", file_size: 912384, download_count: 31, created_at: ago(14) }),
-      sample({ id: "d5", title: "Русский язык для иностранных студентов: уровень B2", description: "Упражнения по грамматике и лексике для подготовки к экзамену.", doc_type: "academic", branch: "incentra", topic: "russian", major: "languages", doc_lang: "ru", author: "Петрова А. С.", uploader_name: "Нгуен Хоанг", produced_date: "2021-10-05", file_name: "rki-b2.txt", file_size: 2411724, download_count: 205, created_at: ago(20) }),
+      sample({ id: "d4", title: "Giáo trình Kinh tế vi mô (bản tóm tắt)", description: "Tóm tắt các chương về cung, cầu, chi phí sản xuất và cấu trúc thị trường.", doc_type: "academic", branch: "mgpu", topic: "lecture", major: "economics", doc_lang: "vi", author: "Hoàng Thị Lan", uploader_name: "Lê Minh", produced_date: "2022-02-20", file_name: "kinh-te-vi-mo.txt", file_size: 912384, download_count: 31, created_at: ago(14) }),
+      sample({ id: "d5", title: "Русский язык для иностранных студентов: уровень B2", description: "Упражнения по грамматике и лексике для подготовки к экзамену.", doc_type: "academic", branch: "gaugn", topic: "russian", major: "languages", doc_lang: "ru", author: "Петрова А. С.", uploader_name: "Нгуен Хоанг", produced_date: "2021-10-05", file_name: "rki-b2.txt", file_size: 2411724, download_count: 205, created_at: ago(20) }),
       sample({ id: "d6", title: "Danh mục từ vựng chuyên ngành cơ khí Việt - Nga", description: "Khoảng 600 thuật ngữ cơ khí, có ví dụ câu.", doc_type: "other", branch: "", topic: "russian", major: "mechanical", doc_lang: "vi", author: "", uploader_name: "Phạm Quốc Huy", file_name: "tu-vung-co-khi.txt", file_size: 204800, download_count: 64, created_at: ago(25) }),
-      sample({ id: "d7", title: "Cơ học vật liệu: bài tập có lời giải", doc_type: "academic", branch: "obninsk", topic: "exercises", major: "science", doc_lang: "vi", author: "Đỗ Quang Vinh", uploader_name: "Lê Minh", produced_date: "2020-06-30", file_name: "co-hoc-vat-lieu.txt", file_size: 1572864, download_count: 18, created_at: ago(40) }),
+      sample({ id: "d7", title: "Cơ học vật liệu: bài tập có lời giải", doc_type: "academic", branch: "mephi", topic: "exercises", major: "science", doc_lang: "vi", author: "Đỗ Quang Vinh", uploader_name: "Lê Minh", produced_date: "2020-06-30", file_name: "co-hoc-vat-lieu.txt", file_size: 1572864, download_count: 18, created_at: ago(40) }),
       sample({ id: "d8", title: "Báo cáo thí nghiệm kiểm tra độ nhám bề mặt", description: "Báo cáo phòng thí nghiệm đo độ nhám bằng máy đo biên dạng.", doc_type: "research", branch: "stankin", topic: "thesis", major: "mechanical", doc_lang: "vi", author: "Nhóm sinh viên K12", uploader_name: "Lê Minh", produced_date: "2026-11-08", file_name: "nham-be-mat.txt", file_size: 655360, status: "pending", created_at: ago(1) }),
-      sample({ id: "d9", title: "Slide bài giảng Vẽ kỹ thuật (bản PDF)", description: "Bản PDF slide môn Vẽ kỹ thuật, lưu ở Drive của Liên Chi đoàn.", doc_type: "academic", branch: "nhan-van", topic: "lecture", major: "mechanical", doc_lang: "vi", author: "Bộ môn Đồ họa kỹ thuật", uploader_name: "Lê Minh", produced_date: "2024-09-10", storage_kind: "drive", drive_url: "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view?usp=sharing", file_name: null, file_size: null, download_count: 9, created_at: ago(2) }),
+      sample({ id: "d9", title: "Slide bài giảng Vẽ kỹ thuật (bản PDF)", description: "Bản PDF slide môn Vẽ kỹ thuật, lưu ở Drive của Liên Chi đoàn.", doc_type: "academic", branch: "mgpu", topic: "lecture", major: "mechanical", doc_lang: "vi", author: "Bộ môn Đồ họa kỹ thuật", uploader_name: "Lê Minh", produced_date: "2024-09-10", storage_kind: "drive", drive_url: "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view?usp=sharing", file_name: null, file_size: null, download_count: 9, created_at: ago(2) }),
       sample({ id: "d10", title: "Đề cương ôn tập Cơ sở thiết kế máy", description: "Chờ admin sao chép vào Drive của Liên Chi đoàn.", doc_type: "academic", branch: "stankin", topic: "exercises", major: "mechanical", doc_lang: "vi", author: "Nhóm K11", uploader_name: "Phạm Quốc Huy", produced_date: "2025-05-02", storage_kind: "drive", drive_submit_url: "https://drive.google.com/file/d/1ZyXwVuTsRqPoNmLkJiHgFeDcBa987654/view", status: "pending", file_name: null, file_size: null, created_at: ago(1) })
+    ];
+    docs.forEach(function (d) {
+      if (d.id === "d1") {
+        d.description_en = "Research report on modeling and strength checking of a reducer shaft with the finite element method.";
+        d.description_ru = "Отчёт об исследовании: моделирование и проверка прочности вала редуктора методом конечных элементов.";
+      }
+      if (d.id === "d3") d.description_ru = "Обзор методов обнаружения неисправностей и оценки остаточного ресурса вращающегося оборудования.";
+    });
+    var cms = [
+      { id: "c1", document_id: "d1", user_id: "u-seed", author_name: "Lan", body: "Tài liệu rất hữu ích, cảm ơn bạn đã chia sẻ!", created_at: ago(2) },
+      { id: "c2", document_id: "d1", user_id: "u-seed2", author_name: "Minh", body: "Bạn có bản tiếng Nga của báo cáo này không?", created_at: ago(1) }
     ];
     var user = null;
 
@@ -254,7 +265,7 @@
           if (o.topic && d.topic !== o.topic) return false;
           if (o.major && d.major !== o.major) return false;
           if (o.lang && d.doc_lang !== o.lang) return false;
-          if (q && (d.title + " " + (d.author || "") + " " + (d.description || "")).toLowerCase().indexOf(q) < 0) return false;
+          if (q && (d.title + " " + (d.author || "") + " " + (d.description || "") + " " + (d.description_en || "") + " " + (d.description_ru || "")).toLowerCase().indexOf(q) < 0) return false;
           return true;
         });
         rows.sort(function (a, b) {
@@ -303,9 +314,25 @@
       },
       markFeedbackRead: function (id) { fbs.forEach(function (f) { if (f.id === id) f.status = "read"; }); return wait(); },
       removeFeedback: function (id) { fbs = fbs.filter(function (f) { return f.id !== id; }); return wait(); },
+      listComments: function (docId) {
+        return wait(cms.filter(function (c) { return c.document_id === docId; }).sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); }));
+      },
+      addComment: function (docId, body, u) {
+        if (!u) return Promise.reject(new Error("comment_login_required"));
+        var last = cms.filter(function (c) { return c.user_id === u.id; }).reduce(function (m, c) { return Math.max(m, new Date(c.created_at).getTime()); }, 0);
+        if (Date.now() - last < 15000) return Promise.reject(new Error("comment_too_fast"));
+        var c = { id: "c" + (++seq), document_id: docId, user_id: u.id, author_name: u.name, body: body, created_at: new Date().toISOString() };
+        cms.push(c);
+        return wait(c);
+      },
+      removeComment: function (id) { cms = cms.filter(function (c) { return c.id !== id; }); return wait(); },
+      listAllComments: function () {
+        var rows = cms.slice().sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); }).slice(0, 100);
+        return wait(rows.map(function (c) { var d = find(c.document_id); return Object.assign({}, c, { doc_title: d ? d.title : "" }); }));
+      },
       upload: function (meta, file, u, driveUrl) {
         var d = {
-          id: "d" + (++seq), title: meta.title, description: meta.description, doc_type: meta.doc_type,
+          id: "d" + (++seq), title: meta.title, description: meta.description, description_en: meta.description_en || "", description_ru: meta.description_ru || "", doc_type: meta.doc_type,
           branch: meta.branch, topic: meta.topic, major: meta.major, doc_lang: meta.doc_lang, author: meta.author,
           uploader_id: u.id, uploader_name: u.name, produced_date: meta.produced_date, file_name: file ? file.name : null,
           file_size: file ? file.size : null, storage_kind: driveUrl ? "drive" : "file", drive_submit_url: driveUrl || null, drive_url: null,
@@ -399,7 +426,7 @@
         if (o.major) q = q.eq("major", o.major);
         if (o.lang) q = q.eq("doc_lang", o.lang);
         var s = (o.q || "").replace(/[%,()*\\"]/g, " ").trim();
-        if (s) q = q.or("title.ilike.%" + s + "%,author.ilike.%" + s + "%,description.ilike.%" + s + "%");
+        if (s) q = q.or("title.ilike.%" + s + "%,author.ilike.%" + s + "%,description.ilike.%" + s + "%,description_en.ilike.%" + s + "%,description_ru.ilike.%" + s + "%");
         if (o.sort === "popular") q = q.order("download_count", { ascending: false }).order("created_at", { ascending: false });
         else if (o.sort === "title") q = q.order("title", { ascending: true });
         else q = q.order("created_at", { ascending: false });
@@ -463,6 +490,23 @@
       },
       markFeedbackRead: async function (id) { var r = await sb.from("feedback").update({ status: "read" }).eq("id", id); fail(r.error); },
       removeFeedback: async function (id) { var r = await sb.from("feedback").delete().eq("id", id); fail(r.error); },
+      listComments: async function (docId) {
+        var r = await sb.from("comments").select("id,user_id,author_name,body,created_at").eq("document_id", docId)
+          .order("created_at", { ascending: true }).limit(200);
+        fail(r.error);
+        return r.data || [];
+      },
+      addComment: async function (docId, body) {
+        var r = await sb.from("comments").insert({ document_id: docId, body: body });
+        fail(r.error);
+      },
+      removeComment: async function (id) { var r = await sb.from("comments").delete().eq("id", id); fail(r.error); },
+      listAllComments: async function () {
+        var r = await sb.from("comments").select("id,user_id,author_name,body,created_at,document_id,documents(title)")
+          .order("created_at", { ascending: false }).limit(100);
+        fail(r.error);
+        return (r.data || []).map(function (c) { return Object.assign({}, c, { doc_title: c.documents ? c.documents.title : "" }); });
+      },
       upload: async function (meta, file, u, driveUrl) {
         var path = null;
         if (!driveUrl) {
@@ -476,6 +520,8 @@
           doc_lang: meta.doc_lang, author: meta.author || null, produced_date: meta.produced_date || null,
           uploader_id: u.id, uploader_name: u.name
         };
+        if (meta.description_en) row.description_en = meta.description_en;
+        if (meta.description_ru) row.description_ru = meta.description_ru;
         if (driveUrl) {
           row.storage_kind = "drive";
           row.drive_submit_url = driveUrl;
@@ -494,6 +540,8 @@
           branch: f.branch || null, topic: f.topic || null, major: f.major || null,
           doc_lang: f.doc_lang, author: f.author || null, produced_date: f.produced_date || null
         };
+        if (f.description_en || f._hasTr) patch.description_en = f.description_en || null;
+        if (f.description_ru || f._hasTr) patch.description_ru = f.description_ru || null;
         if (f.drive_url !== undefined) patch.drive_url = f.drive_url || null;
         var r = await sb.from("documents").update(patch).eq("id", id);
         fail(r.error);
@@ -666,6 +714,7 @@
         toast(t("auth_welcome"));
         renderHeader();
         route(true);
+        paintComments();
       } catch (ex) {
         err.textContent = reg ? t("auth_error_register") : t("auth_error");
       } finally {
@@ -735,7 +784,7 @@
       '<div class="card-body">' + status +
       '<h3><button type="button" data-act="open" data-id="' + id + '">' + esc(d.title) + "</button></h3>" +
       byline +
-      (d.description ? '<p class="desc">' + esc(d.description) + "</p>" : "") +
+      (descOf(d).text ? '<p class="desc">' + esc(descOf(d).text) + "</p>" : "") +
       '<dl class="meta">' + meta + "</dl></div>" +
       '<div class="card-actions">' + actions + "</div></article>";
   }
@@ -799,7 +848,7 @@
   }
 
   /* ================================================================
-     Trang: Thư viện (tất cả) và tab từng Chi đoàn
+     Trang: Thư viện (tất cả) và tab từng trường
      ================================================================ */
   function optionList(values, labelFn, current, allLabel) {
     var h = '<option value="">' + esc(allLabel) + "</option>";
@@ -816,9 +865,7 @@
 
     var head;
     if (br) {
-      head = '<div class="branch-head" style="--tab:' + safeColor(br.color) + '"><h1>' + esc(L(br.name)) + "</h1>" +
-        '<div class="prose">' + paras(L(br.intro)) + "</div>" +
-        (br.contact ? '<p class="contact"><span>' + esc(t("branch_contact")) + ":</span> " + linkify(esc(br.contact)) + "</p>" : "") + "</div>";
+      head = '<div class="branch-head" style="--tab:' + safeColor(br.color) + '"><h1>' + esc(L(br.name)) + "</h1></div>";
     } else {
       head = "<h1>" + esc(setting("tagline")) + "</h1>";
     }
@@ -1072,10 +1119,7 @@
 
   // ГОСТ Р 7.0.100-2018 theo mẫu của trường (xem js/citation-templates.js).
   // Trả về { text, missing }: missing là danh sách ô bắt buộc còn trống.
-  function citeVariant() {
-    var u = citeUniObj();
-    return window.CITE_VARIANTS[u.variant || "base"] || window.CITE_VARIANTS.base;
-  }
+  function citeVariant() { return window.CITE_VARIANTS.base; }
   function pageWord(d) { return d.doc_lang === "en" ? "p." : "с."; }
   function rangeWord(d) { return d.doc_lang === "en" ? "P." : "С."; }
 
@@ -1119,15 +1163,9 @@
     } else if (kind === "thesis") {
       var degree = need("degree"), spec = val("spec"), adv = val("advisor");
       var a0 = A[0];
-      if (v.thesis === "short") {
-        var dg = degree.split(" ").map(function (w) { return window.CITE_DEGREE_ABBR[w.toLowerCase()] || w; }).join(" ");
-        var f2 = E(head) + E(title) + " : дис. … " + E(dg) + (spec ? " : специальность " + E(spec) : "") + (a0 ? " / " + E(ini(a0)) : "");
-        parts = [f2, E(val("city")) + (y ? ", " + E(y) : ""), pages()];
-      } else {
-        var f1 = E(head) + E(title) + " : диссертация ... " + E(degree) + (spec ? " : " + E(spec) : "") +
-          (a0 ? " / " + E(a0.corp ? a0.full : a0.full) : "") + (adv ? " ; науч. рук. " + E(adv) : "");
-        parts = [f1, E(val("city")) + (y ? ", " + E(y) : ""), pages()];
-      }
+      var f1 = E(head) + E(title) + " : диссертация ... " + E(degree) + (spec ? " : " + E(spec) : "") +
+        (a0 ? " / " + E(a0.full) : "") + (adv ? " ; науч. рук. " + E(adv) : "");
+      parts = [f1, E(val("city")) + (y ? ", " + E(y) : ""), pages()];
       need("city");
     } else if (kind === "journal") {
       var jn = need("journal");
@@ -1196,12 +1234,6 @@
 
   var citeDoc = null, citeKind = "web", citeX = {}, citeEdited = false;
   function citeStyle() { return lsGet("lib_cite") === "apa" ? "apa" : "gost"; }
-  function citeUniObj() {
-    var id = lsGet("lib_cite_uni"), list = window.CITE_UNIS, i;
-    for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
-    return list[0];
-  }
-  function uniName(u) { return u.id === "base" ? t("cite_uni_base") : u.name; }
   function citeCurrent(h) {
     if (citeStyle() === "apa") return { text: citeApa(citeDoc, h), missing: [] };
     return gostBuild(citeDoc, h, citeVariant(), citeKind, citeX);
@@ -1237,20 +1269,10 @@
     });
     var opts = $("#citeOpts"); if (opts) opts.hidden = st === "apa";
     var tpl = $("#citeTpl");
-    if (tpl) {
-      var u = citeUniObj(), s;
-      if (st === "apa") s = t("cite_tpl_apa");
-      else if (u.id === "base") s = t("cite_tpl_base");
-      else if (u.variant) s = t("cite_tpl_own", { name: u.name });
-      else s = t("cite_tpl_pending", { name: u.name });
-      tpl.textContent = t("cite_tpl", { name: s });
-    }
+    if (tpl) tpl.textContent = t("cite_tpl", { name: st === "apa" ? t("cite_tpl_apa") : t("cite_tpl_base") });
     paintCiteForm();
   }
   function citeBlock() {
-    var uni = window.CITE_UNIS.map(function (u) {
-      return '<option value="' + esc(u.id) + '">' + esc(uniName(u)) + (u.id !== "base" && !u.variant ? " (" + esc(t("cite_sfx_base")) + ")" : "") + "</option>";
-    }).join("");
     var kinds = Object.keys(window.CITE_KINDS).map(function (k) {
       return '<option value="' + k + '">' + esc(t("ck_" + k)) + "</option>";
     }).join("");
@@ -1259,7 +1281,6 @@
       '<button type="button" class="seg-b" data-act="cite-style" data-style="gost">ГОСТ</button>' +
       '<button type="button" class="seg-b" data-act="cite-style" data-style="apa">APA</button></div></div>' +
       '<div class="cite-opts" id="citeOpts">' +
-      '<div class="cite-f"><label for="citeUni">' + esc(t("cite_uni")) + '</label><select id="citeUni">' + uni + "</select></div>" +
       '<div class="cite-f"><label for="citeKind">' + esc(t("cite_kind")) + '</label><select id="citeKind">' + kinds + "</select></div></div>" +
       '<p class="cite-tpl" id="citeTpl"></p>' +
       '<div class="cite-x" id="citeX"></div>' +
@@ -1270,8 +1291,7 @@
       '<p class="hint">' + esc(t("cite_note")) + "</p></div>";
   }
   function citeSyncSelects() {
-    var u = $("#citeUni"), k = $("#citeKind");
-    if (u) u.value = citeUniObj().id;
+    var k = $("#citeKind");
     if (k) k.value = citeKind;
   }
   document.addEventListener("input", function (e) {
@@ -1296,8 +1316,7 @@
   document.addEventListener("change", function (e) {
     var el = e.target;
     if (!el || !el.id) return;
-    if (el.id === "citeUni") { lsSet("lib_cite_uni", el.value); paintCite(); }
-    else if (el.id === "citeKind") { citeKind = window.CITE_KINDS[el.value] ? el.value : "web"; paintCite(); }
+    if (el.id === "citeKind") { citeKind = window.CITE_KINDS[el.value] ? el.value : "web"; paintCite(); }
   });
 
   async function copyRich(text, html) {
@@ -1369,14 +1388,18 @@
       '<aside class="reader-side">' +
       (d.status !== "approved" ? '<span class="status ' + d.status + '">' + esc(t("status_" + d.status)) + "</span>" : "") +
       "<dl>" + meta + "</dl>" +
-      (d.description ? '<p class="desc-full">' + esc(d.description) + "</p>" : "") +
+      (descOf(d).text ? '<p class="desc-full">' + esc(descOf(d).text) + "</p>" + (descOf(d).note ? '<p class="desc-note">' + esc(t("tr_none")) + "</p>" : "") : "") +
       (citeDoc ? citeBlock() : "") +
       '<p class="note">' + esc(t("rights_note")) + "</p>" +
       '<div class="side-actions"><button class="btn primary" data-act="download" data-id="' + esc(d.id) + '">' + esc(t("download")) + "</button>" +
-      '<a class="btn" id="rTab" target="_blank" rel="noopener" hidden>' + esc(t("open_new_tab")) + "</a></div></aside></div>";
+      '<a class="btn" id="rTab" target="_blank" rel="noopener" hidden>' + esc(t("open_new_tab")) + "</a></div>" +
+      (d.status === "approved" ? '<section class="comments" id="rComments" aria-label="' + esc(t("c_title")) + '"></section>' : "") +
+      "</aside></div>";
+    cmDoc = d.status === "approved" ? d.id : null;
     if (!dlg.open) dlg.showModal();
     paintCite();
     citeSyncSelects();
+    paintComments();
 
     var view = $("#rView", dlg);
     var kind = previewKind(d);
@@ -1450,6 +1473,155 @@
   /* ================================================================
      Các ô nhập thông tin tài liệu (dùng cho trang Đăng và hộp Sửa của admin)
      ================================================================ */
+
+  /* ================================================================
+     Mô tả theo ngôn ngữ + nút "Dịch gợi ý" (Translator API của trình duyệt)
+     ================================================================ */
+  var TR_LANGS = ["en", "ru"];
+  var TR_ICON = '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h7"/><path d="M9 3v2c0 4.4-2 7.9-5 9.5"/><path d="M5 9c0 2.1 2.7 4.3 6 5"/><path d="M12 20l4-9 4 9"/><path d="M13.5 17h5"/></svg>';
+  var trState = {};
+  var trCache = {};
+
+  function trSupported() { return typeof self !== "undefined" && "Translator" in self; }
+
+  // Mô tả hiển thị theo ngôn ngữ giao diện: bản dịch nếu có, không thì bản gốc
+  function descOf(d) {
+    var orig = d.description || "";
+    if ((lang === "en" || lang === "ru") && d.doc_lang !== lang) {
+      var x = (d["description_" + lang] || "").trim();
+      if (x) return { text: x, note: false };
+      return { text: orig, note: !!orig };
+    }
+    return { text: orig, note: false };
+  }
+
+  async function trMake(src, tgt, onProg) {
+    var key = src + ">" + tgt;
+    if (trCache[key]) return trCache[key];
+    var av = await self.Translator.availability({ sourceLanguage: src, targetLanguage: tgt });
+    if (av === "unavailable") return null;
+    var tr = await self.Translator.create({
+      sourceLanguage: src,
+      targetLanguage: tgt,
+      monitor: function (m) {
+        m.addEventListener("downloadprogress", function (e) { if (onProg) onProg(e.loaded); });
+      }
+    });
+    trCache[key] = tr;
+    return tr;
+  }
+
+  function trPieces(text) {
+    var out = [];
+    text.split(/(\n+)/).forEach(function (part) {
+      if (part.length <= 900 || /^\n+$/.test(part)) { out.push(part); return; }
+      var cur = "";
+      part.split(/(?<=[.!?。])\s+/).forEach(function (sent) {
+        if (cur && (cur + " " + sent).length > 900) { out.push(cur + " "); cur = sent; }
+        else cur = cur ? cur + " " + sent : sent;
+      });
+      if (cur) out.push(cur);
+    });
+    return out;
+  }
+
+  async function trRun(tr, text) {
+    var res = [];
+    var pieces = trPieces(text);
+    for (var i = 0; i < pieces.length; i++) {
+      var s = pieces[i];
+      if (!s.trim()) { res.push(s); continue; }
+      var lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0];
+      res.push(lead + (await tr.translate(s.trim())) + tail);
+    }
+    return res.join("");
+  }
+
+  // Dịch trực tiếp; nếu cặp ngôn ngữ không có và cả hai khác tiếng Anh thì dịch qua tiếng Anh
+  async function trTranslate(text, src, tgt, onProg) {
+    var direct = await trMake(src, tgt, onProg);
+    if (direct) return trRun(direct, text);
+    if (src !== "en" && tgt !== "en") {
+      var a = await trMake(src, "en", onProg);
+      var b = a && (await trMake("en", tgt, onProg));
+      if (a && b) return trRun(b, await trRun(a, text));
+    }
+    throw new Error("pair-unavailable");
+  }
+
+  function trValue(p, x) {
+    var f = $("#" + p + "TrF_" + x), ta = $("#" + p + "Desc_" + x);
+    if (!f || !ta || f.hidden) return "";
+    return ta.value.trim().slice(0, 2000);
+  }
+
+  function bindTrans(p) {
+    var st = trState[p] = { auto: { en: "", ru: "" }, edited: { en: false, ru: false }, from: null };
+    var desc = $("#" + p + "Desc"), langSel = $("#" + p + "Lang"), btn = $("#" + p + "TrBtn");
+    var status = $("#" + p + "TrStatus"), warn = $("#" + p + "TrWarn"), prog = $("#" + p + "TrProg");
+    function ta(x) { return $("#" + p + "Desc_" + x); }
+    function hasTr() {
+      return TR_LANGS.some(function (x) { return !$("#" + p + "TrF_" + x).hidden && ta(x).value.trim(); });
+    }
+    function sync() {
+      var src = langSel.value;
+      TR_LANGS.forEach(function (x) { $("#" + p + "TrF_" + x).hidden = (x === src); });
+      btn.hidden = !trSupported() || TR_LANGS.concat(["vi"]).indexOf(src) < 0;
+      $("#" + p + "DescLbl").textContent = t("f_desc_lbl", { lang: t("lang_" + src) });
+      warn.hidden = !(st.from !== null && desc.value.trim() !== st.from && hasTr());
+    }
+    if (hasTr()) st.from = desc.value.trim();
+    sync();
+    langSel.addEventListener("change", sync);
+    desc.addEventListener("input", sync);
+    TR_LANGS.forEach(function (x) {
+      ta(x).addEventListener("input", function () {
+        st.edited[x] = true;
+        if (st.from === null) st.from = desc.value.trim();
+        sync();
+      });
+    });
+
+    btn.addEventListener("click", async function () {
+      var orig = desc.value.trim(), src = langSel.value;
+      status.textContent = "";
+      if (!orig) { status.textContent = t("tr_need"); return; }
+      var changed = st.from !== null && orig !== st.from;
+      var kept = [], todo = [];
+      TR_LANGS.forEach(function (x) {
+        if (x === src) return;
+        var cur = ta(x).value;
+        var replaceable = !cur.trim() || (!st.edited[x] && (cur === st.auto[x] || changed));
+        (replaceable ? todo : kept).push(x);
+      });
+      function names(a) { return a.map(function (x) { return t("tr_l_" + x); }).join(t("tr_and")); }
+      if (!todo.length) { status.textContent = kept.length ? t("tr_kept", { list: names(kept) }) : ""; return; }
+      btn.disabled = true;
+      prog.hidden = true; prog.value = 0;
+      status.textContent = t("tr_busy");
+      var done = [];
+      try {
+        for (var i = 0; i < todo.length; i++) {
+          var x = todo[i];
+          var out = await trTranslate(orig, src, x, function (f) { prog.hidden = false; prog.value = f; });
+          out = out.slice(0, 2000);
+          ta(x).value = out;
+          st.auto[x] = out;
+          st.edited[x] = false;
+          done.push(x);
+        }
+        st.from = orig;
+        status.textContent = t("tr_done", { list: names(done) }) + (kept.length ? " " + t("tr_kept", { list: names(kept) }) : "");
+      } catch (ex) {
+        status.textContent = t("tr_fail");
+      } finally {
+        btn.disabled = false;
+        prog.hidden = true;
+        sync();
+      }
+    });
+  }
+
   function metaFields(p, v, poster) {
     var dateField =
       '<div class="field"><label for="' + p + 'Year">' + esc(t("f_produced")) + ' <span class="req" id="' + p + 'ReqYear">*</span></label>' +
@@ -1471,7 +1643,14 @@
       '<div class="field"><label for="' + p + 'Major">' + esc(t("f_major")) + ' <span class="req" id="' + p + 'ReqMajor">*</span></label><select id="' + p + 'Major">' + termOptions("majors", v.major || "", t("choose")) + "</select></div></div>" +
       '<div class="field"><label for="' + p + 'Lang">' + esc(t("f_lang")) + '</label><select id="' + p + 'Lang">' +
       DOC_LANGS.map(function (x) { return '<option value="' + x + '"' + (x === v.doc_lang ? " selected" : "") + ">" + esc(t("lang_" + x)) + "</option>"; }).join("") + "</select></div>" +
-      '<div class="field"><label for="' + p + 'Desc">' + esc(t("f_desc")) + '</label><textarea id="' + p + 'Desc" maxlength="2000">' + esc(v.description || "") + '</textarea><p class="hint">' + esc(t("f_desc_hint")) + "</p></div>"
+      '<div class="field"><label for="' + p + 'Desc" id="' + p + 'DescLbl">' + esc(t("f_desc_lbl", { lang: t("lang_" + (v.doc_lang || "vi")) })) + '</label><textarea id="' + p + 'Desc" maxlength="2000">' + esc(v.description || "") + '</textarea><p class="hint">' + esc(t("f_desc_hint")) + "</p></div>" +
+      '<fieldset class="trans" id="' + p + 'Trans"><legend>' + esc(t("tr_title")) + "</legend>" +
+      '<div class="trans-bar"><button type="button" class="btn small" id="' + p + 'TrBtn" hidden>' + TR_ICON + esc(t("tr_btn")) + '</button><progress id="' + p + 'TrProg" max="1" value="0" hidden></progress></div>' +
+      '<p class="hint trans-status" id="' + p + 'TrStatus" role="status" aria-live="polite"></p>' +
+      '<p class="trans-warn" id="' + p + 'TrWarn" role="status" hidden>' + esc(t("tr_stale")) + "</p>" +
+      TR_LANGS.map(function (x) {
+        return '<div class="field" id="' + p + "TrF_" + x + '"><label for="' + p + "Desc_" + x + '">' + esc(t("f_desc_" + x)) + '</label><textarea id="' + p + "Desc_" + x + '" maxlength="2000">' + esc(v["description_" + x] || "") + "</textarea></div>";
+      }).join("") + "</fieldset>"
     );
   }
 
@@ -1485,6 +1664,7 @@
     }
     $("#" + p + "Type").addEventListener("change", sync);
     sync();
+    bindTrans(p);
   }
 
   function readMeta(p) {
@@ -1497,7 +1677,9 @@
       topic: $("#" + p + "Topic").value || null,
       major: $("#" + p + "Major").value || null,
       doc_lang: $("#" + p + "Lang").value,
-      description: $("#" + p + "Desc").value.trim()
+      description: $("#" + p + "Desc").value.trim(),
+      description_en: trValue(p, "en"),
+      description_ru: trValue(p, "ru")
     };
   }
 
@@ -1614,7 +1796,7 @@
   /* ================================================================
      Trang: Quản trị
      ================================================================ */
-  var ADMIN_SECS = ["review", "feedback", "content", "branches", "topics", "majors"];
+  var ADMIN_SECS = ["review", "feedback", "comments", "content", "branches", "topics", "majors"];
 
   function viewAdmin() {
     if (!isAdmin()) {
@@ -1640,6 +1822,9 @@
     } else if (state.adminSec === "feedback") {
       body.innerHTML = '<div class="subtabs" id="fbTabs"></div><div class="tab-list" id="fbList"></div>';
       refreshFeedback();
+    } else if (state.adminSec === "comments") {
+      body.innerHTML = '<p class="empty">' + esc(t("loading")) + "</p>";
+      refreshAdminComments();
     } else if (state.adminSec === "content") {
       adminContent(body);
     } else {
@@ -1675,6 +1860,90 @@
         : '<p class="empty">' + esc(t("fb_empty")) + "</p>";
     } catch (e) {
       list.innerHTML = '<p class="empty">' + esc(t("error_load")) + "</p>";
+    }
+  }
+
+
+  /* ================================================================
+     Bình luận cho từng tài liệu
+     ================================================================ */
+  var cmDoc = null;
+
+  function cmError(ex) {
+    var m = String((ex && ex.message) || "");
+    if (m.indexOf("comment_too_fast") >= 0) return t("c_err_fast");
+    if (m.indexOf("comment_rate_limit") >= 0) return t("c_err_hour");
+    if (m.indexOf("comment_doc_full") >= 0) return t("c_err_full");
+    if (m.indexOf("comment_login_required") >= 0 || /JWT|401/.test(m)) return t("c_err_login");
+    return t("c_err_send");
+  }
+
+  async function paintComments() {
+    var box = $("#rComments"), id = cmDoc;
+    if (!box || !id) return;
+    var rd = $("#reader");
+    if (!rd || !rd.open) return;
+    var rows;
+    try { rows = await api.listComments(id); }
+    catch (e) {
+      if (cmDoc === id && $("#rComments")) $("#rComments").innerHTML = '<h3 class="c-head">' + esc(t("c_title")) + '</h3><p class="msg">' + esc(t("error_load")) + "</p>";
+      return;
+    }
+    box = $("#rComments");
+    if (cmDoc !== id || !box) return;
+    var list = rows.length
+      ? '<ul class="c-list">' + rows.map(function (c) {
+        var mine = state.user && c.user_id === state.user.id;
+        var del = (mine || isAdmin()) ? ' <button type="button" class="btn small danger" data-act="c-del" data-id="' + esc(c.id) + '">' + esc(t("delete")) + "</button>" : "";
+        return '<li class="c-item"><div class="c-meta"><strong>' + esc(c.author_name || t("c_member")) + "</strong> <span>" + esc(fmtDate(c.created_at)) + "</span>" + del + "</div>" +
+          '<p class="c-body">' + esc(c.body) + "</p></li>";
+      }).join("") + "</ul>"
+      : '<p class="c-empty">' + esc(t("c_empty")) + "</p>";
+    var form = state.user
+      ? '<form id="cForm" novalidate><label class="sr-only" for="cBody">' + esc(t("c_title")) + '</label>' +
+        '<textarea id="cBody" rows="3" maxlength="1000" placeholder="' + esc(t("c_ph")) + '"></textarea>' +
+        '<div class="c-foot"><span class="hint" id="cCount">0/1000</span><button class="btn small primary" id="cGo" type="submit">' + esc(t("c_send")) + "</button></div>" +
+        '<p class="error" id="cErr" role="alert"></p></form>'
+      : '<div class="c-login"><p>' + esc(t("c_login")) + '</p><button type="button" class="btn small primary" data-act="login">' + esc(t("login")) + '</button> <button type="button" class="btn small" data-act="register">' + esc(t("register")) + "</button></div>";
+    box.innerHTML = '<h3 class="c-head">' + esc(t("c_title")) + ' <span class="n">(' + rows.length + ")</span></h3>" + list + form;
+    var f = $("#cForm", box);
+    if (!f) return;
+    var ta = $("#cBody", f);
+    ta.addEventListener("input", function () { $("#cCount", f).textContent = ta.value.length + "/1000"; });
+    f.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var err = $("#cErr", f), go = $("#cGo", f), body = ta.value.trim();
+      err.textContent = "";
+      if (!body) { err.textContent = t("c_err_empty"); ta.focus(); return; }
+      go.disabled = true;
+      try {
+        await api.addComment(id, body.slice(0, 1000), state.user);
+        toast(t("c_sent"));
+        await paintComments();
+      } catch (ex) {
+        err.textContent = cmError(ex);
+        go.disabled = false;
+      }
+    });
+  }
+
+  async function refreshAdminComments() {
+    var body = $("#adminBody");
+    if (!body || state.view !== "admin" || state.adminSec !== "comments") return;
+    try {
+      var rows = await api.listAllComments();
+      if (state.view !== "admin" || state.adminSec !== "comments") return;
+      body.innerHTML = '<div class="tab-list" id="cmList">' + (rows.length
+        ? rows.map(function (c) {
+          return '<article class="fbcard"><header><strong>' + esc(c.author_name || t("c_member")) + "</strong>" +
+            ' <span class="fb-date">' + esc(fmtDate(c.created_at)) + "</span></header>" +
+            '<p class="fb-contact">' + esc(t("c_on")) + ' <a href="#/doc/' + encodeURIComponent(c.document_id) + '">' + esc(c.doc_title || c.document_id) + "</a></p>" +
+            '<p class="fb-msg">' + esc(c.body) + "</p>" +
+            '<div class="fb-actions"><button class="btn small danger" data-act="c-del" data-id="' + esc(c.id) + '">' + esc(t("delete")) + "</button></div></article>";
+        }).join("")
+        : '<p class="empty">' + esc(t("c_admin_empty")) + "</p>") + "</div>";
+    } catch (e) {
+      body.innerHTML = '<p class="empty">' + esc(t("error_load")) + "</p>";
     }
   }
 
@@ -1822,6 +2091,7 @@
         if ((dv && !driveInfo(dv)) || (!dv && d.status === "approved")) msg = t("drive_err_final");
         else meta.drive_url = dv || null;
       }
+      meta._hasTr = "description_en" in d;
       if (msg) { err.textContent = msg; return; }
       go.disabled = true;
       try {
@@ -1890,22 +2160,17 @@
     });
   }
 
-  /* ---- Chi đoàn, chủ đề, ngành học ---- */
+  /* ---- Trường, chủ đề, ngành học ---- */
   function termFormHtml(kind, item, idx, total) {
     var isNew = !item;
-    var it = item || { slug: "", name: {}, intro: {}, contact: "", color: "#3FA9F5" };
+    var it = item || { slug: "", name: {}, color: "#3FA9F5" };
     var langs = Object.keys(UI_LANGS);
     var names = '<div class="row3">' + langs.map(function (lg) {
       return '<div class="field"><label>' + esc(t("term_name", { lang: UI_LANGS[lg] })) + '</label><input type="text" name="name-' + lg + '" maxlength="200" value="' + esc((it.name || {})[lg] || "") + '"></div>';
     }).join("") + "</div>";
     var extra = "";
     if (kind === "branches") {
-      extra =
-        langs.map(function (lg) {
-          return '<div class="field"><label>' + esc(t("term_intro", { lang: UI_LANGS[lg] })) + '</label><textarea name="intro-' + lg + '" rows="4" maxlength="4000">' + esc((it.intro || {})[lg] || "") + "</textarea></div>";
-        }).join("") +
-        '<div class="row2"><div class="field"><label>' + esc(t("term_contact")) + '</label><input type="text" name="contact" maxlength="300" value="' + esc(it.contact || "") + '"><p class="hint">' + esc(t("term_contact_hint")) + "</p></div>" +
-        '<div class="field"><label>' + esc(t("term_color")) + '</label><input type="color" name="color" value="' + esc(safeColor(it.color)) + '"></div></div>';
+      extra = '<div class="row2"><div class="field"><label>' + esc(t("term_color")) + '</label><input type="color" name="color" value="' + esc(safeColor(it.color)) + '"></div></div>';
     }
     var btns = isNew
       ? '<button type="button" class="btn small" data-act="term-cancel">' + esc(t("cancel")) + "</button>"
@@ -1931,12 +2196,7 @@
     var row = { name: {} };
     var langs = Object.keys(UI_LANGS);
     langs.forEach(function (lg) { row.name[lg] = form.elements["name-" + lg].value.trim(); });
-    if (kind === "branches") {
-      row.intro = {};
-      langs.forEach(function (lg) { row.intro[lg] = form.elements["intro-" + lg].value.trim(); });
-      row.contact = form.elements.contact.value.trim();
-      row.color = safeColor(form.elements.color.value);
-    }
+    if (kind === "branches") row.color = safeColor(form.elements.color.value);
     return row;
   }
 
@@ -2062,6 +2322,7 @@
       if (state.view === "mine" || state.view === "admin") location.hash = "#/";
       renderHeader();
       route(true);
+      paintComments();
     },
     open: function (el) { location.hash = "#/doc/" + encodeURIComponent(el.dataset.id); },
     download: function (el) { downloadDoc(el.dataset.id); },
@@ -2096,6 +2357,11 @@
       try { await api.removeFeedback(el.dataset.id); toast(t("deleted")); refreshFeedback(); } catch (e) { toast(t("error_generic"), true); }
     },
     "fb-again": function () { viewFeedback(); },
+    "c-del": async function (el) {
+      var ok = await ask({ title: t("delete"), message: t("c_del_confirm"), ok: t("delete"), danger: true });
+      if (!ok) return;
+      try { await api.removeComment(el.dataset.id); toast(t("deleted")); paintComments(); refreshAdminComments(); } catch (e) { toast(t("error_generic"), true); }
+    },
     "term-add": function (el) {
       var list = $("#termList");
       var existing = $("form.term[data-slug='']", list);

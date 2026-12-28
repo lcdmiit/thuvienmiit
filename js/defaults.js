@@ -18,9 +18,9 @@ window.DEFAULT_CONFIG = {
       ru: "О Союзе молодёжи и цифровой библиотеке"
     },
     about_body: {
-      vi: "Liên Chi đoàn MIIT là mái nhà chung của sinh viên đến từ MIIT, MEPhI, Nhân văn, STANKIN, Học viện Tổng thống Nga, Đại học Vùng Moskva và các trường khối nghệ thuật tại Moskva.\n\nThư viện số của Liên Chi đoàn MIIT được tạo ra để sinh viên các trường có thể linh hoạt tham khảo các tài liệu học tập của nhau (giáo trình, khóa luận, đồ án, tài liệu nghiên cứu...). Mọi người có thể đóng góp, đăng tải tài liệu trên trang web qua mục [Đăng tài liệu](#/upload).\n\nCác tài liệu sẽ được phân loại theo Chi đoàn, chủ đề và ngành học. Muốn đăng, bạn tạo tài khoản bằng email, tải file lên hoặc dán link Google Drive (khuyến khích dạng file PDF), rồi điền tên tác giả, tên người đăng và năm sản xuất. Admin sẽ xem qua và đưa tài liệu lên thư viện.\n\nMọi người có thể đóng góp ý kiến ở mục [Góp ý](#/feedback).\n\nTheo dõi Liên Chi đoàn trên Facebook: https://www.facebook.com/profile.php?id=100063803508229",
-      en: "The MIIT Youth Union is a shared home for students from MIIT, MEPhI, the Humanities university, STANKIN, the Presidential Academy, the Moscow Region university and the arts schools in Moscow.\n\nThe MIIT Youth Union digital library lets students from all these schools borrow from each other's study materials, such as textbooks, theses, course projects and research papers. Anyone can add to it through the [Upload](#/upload) tab.\n\nDocuments are sorted by branch, topic and major. To upload, create an account with your email, then attach a file or paste a Google Drive link (PDF is best). Fill in the author's name, your name and the year the work was made. An admin will review it and add it to the library.\n\nYou can send your thoughts in the [Feedback](#/feedback) tab.\n\nFollow the Youth Union on Facebook: https://www.facebook.com/profile.php?id=100063803508229",
-      ru: "Союз молодёжи МИИТ — общий дом для студентов из МИИТ, МИФИ, гуманитарного вуза, СТАНКИН, Президентской академии, университета Московской области и творческих вузов Москвы.\n\nЦифровая библиотека Союза молодёжи МИИТ создана для того, чтобы студенты разных вузов могли свободно пользоваться учебными материалами друг друга: учебниками, дипломными и курсовыми работами, научными статьями. Каждый может добавить свой материал на вкладке [Загрузить](#/upload).\n\nДокументы делятся по ячейкам, темам и направлениям. Чтобы загрузить файл, создайте аккаунт по электронной почте, прикрепите файл или вставьте ссылку на Google Диск (лучше в формате PDF) и укажите автора, своё имя и год создания работы. Администратор проверит материал и добавит его в библиотеку.\n\nСвои пожелания можно оставить на вкладке [Отзыв](#/feedback).\n\nСледите за Союзом молодёжи в Facebook: https://www.facebook.com/profile.php?id=100063803508229"
+      vi: "Liên Chi đoàn MIIT là mái nhà chung của sinh viên đến từ MIIT, MEPhI, Nhân văn, STANKIN, Học viện Tổng thống Nga, Đại học Vùng Moskva và các trường khối nghệ thuật tại Moskva.\n\nThư viện số của Liên Chi đoàn MIIT được tạo ra để sinh viên các trường có thể linh hoạt tham khảo các tài liệu học tập của nhau (giáo trình, khóa luận, đồ án, tài liệu nghiên cứu...). Mọi người có thể đóng góp, đăng tải tài liệu trên trang web qua mục [Đăng tài liệu](#/upload).\n\nCác tài liệu sẽ được phân loại theo trường, chủ đề và ngành học. Muốn đăng, bạn tạo tài khoản bằng email, tải file lên hoặc dán link Google Drive (khuyến khích dạng file PDF), rồi điền tên tác giả, tên người đăng và năm sản xuất. Admin sẽ xem qua và đưa tài liệu lên thư viện.\n\nMọi người có thể đóng góp ý kiến ở mục [Góp ý](#/feedback).\n\nTheo dõi Liên Chi đoàn trên Facebook: https://www.facebook.com/profile.php?id=100063803508229",
+      en: "The MIIT Youth Union is a shared home for students from MIIT, MEPhI, the Humanities university, STANKIN, the Presidential Academy, the Moscow Region university and the arts schools in Moscow.\n\nThe MIIT Youth Union digital library lets students from all these schools borrow from each other's study materials, such as textbooks, theses, course projects and research papers. Anyone can add to it through the [Upload](#/upload) tab.\n\nDocuments are sorted by school, topic and major. To upload, create an account with your email, then attach a file or paste a Google Drive link (PDF is best). Fill in the author's name, your name and the year the work was made. An admin will review it and add it to the library.\n\nYou can send your thoughts in the [Feedback](#/feedback) tab.\n\nFollow the Youth Union on Facebook: https://www.facebook.com/profile.php?id=100063803508229",
+      ru: "Союз молодёжи МИИТ — общий дом для студентов из МИИТ, МИФИ, гуманитарного вуза, СТАНКИН, Президентской академии, университета Московской области и творческих вузов Москвы.\n\nЦифровая библиотека Союза молодёжи МИИТ создана для того, чтобы студенты разных вузов могли свободно пользоваться учебными материалами друг друга: учебниками, дипломными и курсовыми работами, научными статьями. Каждый может добавить свой материал на вкладке [Загрузить](#/upload).\n\nДокументы делятся по вузам, темам и направлениям. Чтобы загрузить файл, создайте аккаунт по электронной почте, прикрепите файл или вставьте ссылку на Google Диск (лучше в формате PDF) и укажите автора, своё имя и год создания работы. Администратор проверит материал и добавит его в библиотеку.\n\nСвои пожелания можно оставить на вкладке [Отзыв](#/feedback).\n\nСледите за Союзом молодёжи в Facebook: https://www.facebook.com/profile.php?id=100063803508229"
     },
     drive_folder_url: "https://drive.google.com/drive/folders/1vzaKo9tegMnU9ZphCELoBgA-nZ_ZUUpC",
     drive_script_url: "",
@@ -32,42 +32,12 @@ window.DEFAULT_CONFIG = {
   },
 
   branches: [
-    {
-      slug: "stankin", sort_order: 10, color: "#E1262D", contact: "",
-      name: { vi: "Chi đoàn STANKIN", en: "STANKIN Branch", ru: "Ячейка STANKIN" },
-      intro: {
-        vi: "Chi đoàn STANKIN là nhà của sinh viên năm trường: Đại học Giao thông Vận tải Liên bang Nga, Đại học Công nghệ Quốc gia Mát-xcơ-va STANKIN, Nhạc viện Mát-xcơ-va mang tên P. I. Tchai-cốp-ski, Đại học Văn hóa và Nghệ thuật Mát-xcơ-va và Đại học Tâm lý và Giáo dục Quốc gia Mát-xcơ-va. Kỹ sư, nhạc công và dân tâm lý chung một Chi đoàn, nên kho tài liệu ở đây đủ món. Cứ lục thoải mái.",
-        en: "The STANKIN branch is home to students from five schools: the Russian University of Transport, Moscow State University of Technology STANKIN, the Tchaikovsky Moscow Conservatory, the Moscow State Institute of Culture, and the Moscow State University of Psychology and Education. Engineers, musicians and psychologists share one branch, so the shelves here hold a bit of everything. Dig in.",
-        ru: "В ячейке STANKIN учатся студенты пяти вузов: Российского университета транспорта (МИИТ), МГТУ «СТАНКИН», Московской консерватории имени П. И. Чайковского, Московского государственного института культуры и Московского государственного психолого-педагогического университета. Инженеры, музыканты и психологи в одной ячейке, поэтому материалы здесь самые разные. Заглядывайте и ищите своё."
-      }
-    },
-    {
-      slug: "nhan-van", sort_order: 20, color: "#3FA9F5", contact: "",
-      name: { vi: "Chi đoàn Nhân văn", en: "Humanities Branch", ru: "Гуманитарная ячейка" },
-      intro: {
-        vi: "Chi đoàn Nhân văn có sinh viên Đại học Nhân văn Quốc gia Nga và Đại học Sư phạm Thành phố Mát-xcơ-va. Ai học ngôn ngữ, lịch sử hay nghề dạy học thì bắt đầu từ tab này. Có bài hay hoặc ghi chú hay, đừng giữ một mình.",
-        en: "The Humanities branch brings together students of the Russian State University for the Humanities and the Moscow City University. If you study languages, history or teaching, start with this tab. Got a good paper or good notes? Don't keep them to yourself.",
-        ru: "В гуманитарной ячейке собрались студенты Российского государственного гуманитарного университета и Московского городского педагогического университета. Если вы изучаете языки, историю или педагогику, начните с этой вкладки. Есть хороший доклад или конспект? Поделитесь."
-      }
-    },
-    {
-      slug: "obninsk", sort_order: 30, color: "#F28C28", contact: "",
-      name: { vi: "Chi đoàn Thành phố Obninsk", en: "Obninsk City Branch", ru: "Ячейка города Обнинск" },
-      intro: {
-        vi: "Obninsk là thành phố khoa học cách Mát-xcơ-va khoảng 100 km. Chi đoàn ở đây gồm sinh viên Đại học Nghiên cứu Hạt nhân Quốc gia MEPhI, Đại học Khoa học Hàn lâm và Nhân văn Nga và Đại học Quốc gia Nga mang tên A. N. Kosygin. Tài liệu của các bạn ở Obninsk nằm cả ở tab này.",
-        en: "Obninsk is a science city about 100 km from Moscow. The branch here covers students of the National Research Nuclear University MEPhI, the Russian Academic and Humanities University, and the Kosygin Russian State University. Everything shared by our students in Obninsk lives in this tab.",
-        ru: "Обнинск находится примерно в 100 км от Москвы и считается наукоградом. В ячейку входят студенты НИЯУ МИФИ, Российского академического и гуманитарного университета и Российского государственного университета имени А. Н. Косыгина. Материалы наших студентов из Обнинска собраны на этой вкладке."
-      }
-    },
-    {
-      slug: "incentra", sort_order: 40, color: "#8E9BF5", contact: "",
-      name: { vi: "Chi đoàn INCENTRA", en: "INCENTRA Branch", ru: "Ячейка INCENTRA" },
-      intro: {
-        vi: "Chi đoàn INCENTRA gồm sinh viên Học viện Hành chính Công và Kinh tế Quốc dân trực thuộc Tổng thống Nga (RANEPA) cùng các đoàn viên INCENTRA. Học viện dạy nhiều về kinh tế, quản lý và hành chính, nên đây là chỗ để tìm tài liệu cho các ngành đó. Ghé qua xem, hoặc để lại một tài liệu cho người đi sau.",
-        en: "The INCENTRA branch includes students of the Russian Presidential Academy of National Economy and Public Administration (RANEPA) and INCENTRA members. The Academy teaches a lot of economics, management and public administration, so this is the place to look for those subjects. Stop by, or leave a document for the next student.",
-        ru: "В ячейку INCENTRA входят студенты Российской академии народного хозяйства и государственной службы при Президенте РФ (РАНХиГС) и члены INCENTRA. В академии много преподают экономику, управление и госслужбу, поэтому материалы по этим направлениям ищите здесь. Заходите, а если есть что добавить, оставьте документ тем, кто придёт после вас."
-      }
-    }
+    { slug: "stankin", sort_order: 10, color: "#E1262D", name: { vi: "STANKIN", en: "STANKIN", ru: "СТАНКИН" } },
+    { slug: "mephi", sort_order: 20, color: "#3FA9F5", name: { vi: "MEPhI", en: "MEPhI", ru: "МИФИ" } },
+    { slug: "miit", sort_order: 30, color: "#F28C28", name: { vi: "MIIT", en: "MIIT", ru: "МИИТ" } },
+    { slug: "mgpu", sort_order: 40, color: "#8E9BF5", name: { vi: "МГПУ", en: "MCU (МГПУ)", ru: "МГПУ" } },
+    { slug: "kosygin", sort_order: 50, color: "#2E9E6B", name: { vi: "Kosygin", en: "Kosygin University", ru: "РГУ им. Косыгина" } },
+    { slug: "gaugn", sort_order: 60, color: "#B05CC8", name: { vi: "ГАУГН", en: "GAUGN (ГАУГН)", ru: "ГАУГН" } }
   ],
 
   topics: [
