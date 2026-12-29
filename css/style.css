@@ -215,8 +215,6 @@ select { appearance: auto; }
 .note { font-size: 14px; color: var(--muted); border-left: 3px solid var(--red); padding-left: 10px; max-width: 64ch; }
 .check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 15px; }
 .check input { margin-top: 4px; width: 18px; height: 18px; flex: none; accent-color: var(--blue); }
-fieldset.src { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
-fieldset.src legend { padding: 0; margin-bottom: 6px; font-weight: 500; font-size: 15px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .error { color: var(--red-text); font-size: 14.5px; min-height: 1.2em; }
 input[type="file"] { width: 100%; padding: 10px; border: 1.5px dashed #8189C9; border-radius: 3px; background: var(--tint); }
@@ -285,14 +283,14 @@ dialog::backdrop { background: rgba(14, 18, 64, .62); }
 .dlg .actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .dlg .switch { background: none; border: 0; color: var(--blue); text-decoration: underline; cursor: pointer; padding: 4px 0; text-align: left; }
 
-.reader { width: min(1180px, 96vw); height: min(92vh, 920px); border-radius: 4px; background: var(--white); border-top: 6px solid var(--blue); }
+.reader { width: min(1180px, 96vw); height: min(92vh, 920px); border-radius: 4px; background: var(--white); border-top: 6px solid var(--blue); overflow: hidden; overflow: clip; }
 .reader[open] { display: grid; grid-template-rows: auto 1fr; }
 .reader-head {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
   padding: 16px 20px; border-bottom: 1px solid var(--rule);
 }
 .reader-head h2 { font-size: 20px; color: var(--blue); }
-.reader-body { display: grid; grid-template-columns: 1fr 320px; min-height: 0; }
+.reader-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); min-height: 0; overflow: hidden; overflow: clip; }
 .reader-view { background: #DDE0F3; min-height: 0; display: flex; overflow: auto; }
 .reader-view iframe { border: 0; width: 100%; height: 100%; background: #fff; }
 .reader-view img { margin: auto; max-height: 100%; object-fit: contain; }

@@ -7,15 +7,12 @@
   var CFG = window.APP_CONFIG || {};
   var DEF = window.DEFAULT_CONFIG;
   var DEMO = !(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
-  var MAX_MB = CFG.MAX_FILE_MB || 50;
-  var ALLOW_FILE = CFG.ALLOW_FILE_UPLOAD !== false;
   var DRIVE_EMAIL = CFG.DRIVE_ACCOUNT_EMAIL || "";
   var BUCKET = "documents";
   var PAGE_SIZE = 12;
   var TYPES = ["research", "academic", "other"];
   var DOC_LANGS = ["vi", "en", "ru", "other"];
   var UI_LANGS = { vi: "Tiếng Việt", en: "English", ru: "Русский" };
-  var EXTS = ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "epub", "zip", "png", "jpg", "jpeg"];
   var LOCALES = { vi: "vi-VN", en: "en-GB", ru: "ru-RU" };
   var KINDS = ["branches", "topics", "majors"];
   var DOC_FIELD = { branches: "branch", topics: "topic", majors: "major" };
@@ -334,13 +331,13 @@
         var rows = cms.slice().sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); }).slice(0, 100);
         return wait(rows.map(function (c) { var d = find(c.document_id); return Object.assign({}, c, { doc_title: d ? d.title : "" }); }));
       },
-      upload: function (meta, file, u, driveUrl) {
+      upload: function (meta, u, driveUrl) {
         var d = {
           id: "d" + (++seq), title: meta.title, description: meta.description, description_en: meta.description_en || "", description_ru: meta.description_ru || "", doc_type: meta.doc_type,
           branch: meta.branch, topic: meta.topic, major: meta.major, doc_lang: meta.doc_lang, author: meta.author,
-          uploader_id: u.id, uploader_name: u.name, produced_date: meta.produced_date, file_name: file ? file.name : null,
-          file_size: file ? file.size : null, storage_kind: driveUrl ? "drive" : "file", drive_submit_url: driveUrl || null, drive_url: null,
-          status: "pending", download_count: 0, created_at: new Date().toISOString(), _blob: file
+          uploader_id: u.id, uploader_name: u.name, produced_date: meta.produced_date, file_name: null,
+          file_size: null, storage_kind: "drive", drive_submit_url: driveUrl, drive_url: null,
+          status: "pending", download_count: 0, created_at: new Date().toISOString()
         };
         docs.unshift(d);
         return wait(d);
@@ -517,32 +514,18 @@
         fail(r.error);
         return (r.data || []).map(function (c) { return Object.assign({}, c, { doc_title: c.documents ? c.documents.title : "" }); });
       },
-      upload: async function (meta, file, u, driveUrl) {
-        var path = null;
-        if (!driveUrl) {
-          path = u.id + "/" + (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)) + "." + extOf(file.name);
-          var up = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: false });
-          fail(up.error);
-        }
+      upload: async function (meta, u, driveUrl) {
         var row = {
           title: meta.title, description: meta.description || null, doc_type: meta.doc_type,
           branch: meta.branch || null, topic: meta.topic || null, major: meta.major || null,
           doc_lang: meta.doc_lang, author: meta.author || null, produced_date: meta.produced_date || null,
-          uploader_id: u.id, uploader_name: u.name
+          uploader_id: u.id, uploader_name: u.name,
+          storage_kind: "drive", drive_submit_url: driveUrl
         };
         if (meta.description_en) row.description_en = meta.description_en;
         if (meta.description_ru) row.description_ru = meta.description_ru;
-        if (driveUrl) {
-          row.storage_kind = "drive";
-          row.drive_submit_url = driveUrl;
-        } else {
-          row.file_path = path; row.file_name = file.name; row.file_size = file.size; row.mime_type = file.type || null;
-        }
         var ins = await sb.from("documents").insert(row);
-        if (ins.error) {
-          if (path) await sb.storage.from(BUCKET).remove([path]);
-          throw ins.error;
-        }
+        fail(ins.error);
       },
       updateDoc: async function (id, f) {
         var patch = {
@@ -1744,17 +1727,9 @@
     }
     var defaults = { doc_type: "academic", doc_lang: lang, branch: state.lastBranch || "" };
     var srcHtml =
-      (ALLOW_FILE
-        ? '<fieldset class="field src"><legend class="lbl">' + esc(t("f_source")) + "</legend>" +
-          '<label class="check"><input type="radio" name="uSrc" value="drive" checked> ' + esc(t("f_source_drive")) + "</label>" +
-          '<label class="check"><input type="radio" name="uSrc" value="file"> ' + esc(t("f_source_file")) + "</label></fieldset>"
-        : "") +
       '<div class="field" id="uDriveBox"><label for="uDrive">' + esc(t("f_drive")) + ' <span class="req">*</span></label>' +
       '<input id="uDrive" type="url" maxlength="500" placeholder="https://drive.google.com/file/d/..." autocomplete="off">' +
-      '<p class="hint">' + esc(t("f_drive_hint") + (DRIVE_EMAIL ? t("f_drive_hint_email", { email: DRIVE_EMAIL }) : "")) + "</p></div>" +
-      (ALLOW_FILE
-        ? '<div class="field" id="uFileBox" hidden><label for="uFile">' + esc(t("f_file")) + ' <span class="req">*</span></label><input id="uFile" type="file" accept=".' + EXTS.join(",.") + '"><p class="hint">' + esc(t("f_file_hint", { mb: MAX_MB })) + "</p></div>"
-        : "");
+      '<p class="hint">' + esc(t("f_drive_hint") + (DRIVE_EMAIL ? t("f_drive_hint_email", { email: DRIVE_EMAIL }) : "")) + "</p></div>";
     $("#main").innerHTML =
       '<section class="wrap page"><h1>' + esc(t("up_title")) + '</h1><p class="lead">' + esc(t("up_intro")) + "</p>" +
       '<form class="form" id="upForm" novalidate>' + metaFields("u", defaults, state.user.name) +
@@ -1764,41 +1739,22 @@
       '<p class="error" id="uErr" role="alert"></p>' +
       '<div><button class="btn primary" id="uGo" type="submit">' + esc(t("up_submit")) + "</button></div></form></section>";
     bindMeta("u");
-    if (ALLOW_FILE) {
-      $("#upForm").addEventListener("change", function (e) {
-        if (e.target.name !== "uSrc") return;
-        var drive = e.target.value === "drive";
-        $("#uDriveBox").hidden = !drive;
-        $("#uFileBox").hidden = drive;
-      });
-    }
 
     $("#upForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       var err = $("#uErr"), go = $("#uGo");
       err.textContent = "";
       var meta = readMeta("u");
-      var srcEl = $("input[name=uSrc]:checked");
-      var useDrive = !ALLOW_FILE || !srcEl || srcEl.value === "drive";
-      var fileEl = $("#uFile");
-      var file = fileEl ? fileEl.files[0] : null;
-      var driveUrl = "";
+      var driveUrl = $("#uDrive").value.trim();
       var msg = checkMeta(meta);
-      if (!msg) {
-        if (useDrive) {
-          driveUrl = $("#uDrive").value.trim();
-          if (!driveInfo(driveUrl)) msg = t("up_err_drive");
-        } else if (!file) msg = t("up_err_file");
-        else if (EXTS.indexOf(extOf(file.name)) < 0) msg = t("up_err_ext");
-        else if (file.size > MAX_MB * 1048576) msg = t("up_err_big", { mb: MAX_MB });
-      }
+      if (!msg && !driveInfo(driveUrl)) msg = t("up_err_drive");
       if (!msg && !$("#uOwn").checked) msg = t("up_err_rights");
       if (msg) { err.textContent = msg; return; }
 
       go.disabled = true;
       go.textContent = t("up_sending");
       try {
-        await api.upload(meta, useDrive ? null : file, state.user, useDrive ? driveUrl : null);
+        await api.upload(meta, state.user, driveUrl);
         toast(t("up_done"));
         location.hash = "#/mine";
       } catch (ex) {
