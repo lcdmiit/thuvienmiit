@@ -296,7 +296,7 @@
         return wait(rows);
       },
       statusCounts: function () {
-        var c = { pending: 0, approved: 0, rejected: 0 };
+        var c = { pending: 0, needs_changes: 0, approved: 0, rejected: 0 };
         docs.forEach(function (d) { c[d.status]++; });
         return wait(c);
       },
@@ -342,13 +342,22 @@
         docs.unshift(d);
         return wait(d);
       },
-      updateDoc: function (id, f) { Object.assign(find(id), f); return wait(); },
+      updateDoc: function (id, f) {
+        var g = Object.assign({}, f);
+        if (g._resubmit) { g.status = "pending"; g.reject_reason = null; }
+        delete g._resubmit; delete g._hasTr; delete g._hasTrVi;
+        Object.assign(find(id), g);
+        return wait();
+      },
+      countAttn: function (uid) {
+        return wait(docs.filter(function (d) { return d.uploader_id === uid && d.status === "needs_changes"; }).length);
+      },
       review: function (id, status, reason, u, driveUrl) {
         var d = find(id);
         d.status = status;
         if (driveUrl) d.drive_url = driveUrl;
         if (status === "approved") d.drive_submit_url = null;
-        d.reject_reason = status === "rejected" ? reason : null;
+        d.reject_reason = (status === "rejected" || status === "needs_changes") ? reason : null;
         return wait();
       },
       remove: function (d) { docs = docs.filter(function (x) { return x.id !== d.id; }); return wait(); },
@@ -457,6 +466,11 @@
         fail(r.error);
         return r.data;
       },
+      countAttn: async function (uid) {
+        var r = await sb.from("documents").select("id", { count: "exact", head: true }).eq("uploader_id", uid).eq("status", "needs_changes");
+        fail(r.error);
+        return r.count || 0;
+      },
       listByStatus: async function (st) {
         var r = await sb.from("documents").select("*").eq("status", st).order("created_at", { ascending: st !== "pending" ? false : true });
         fail(r.error);
@@ -464,7 +478,7 @@
       },
       statusCounts: async function () {
         var out = {};
-        await Promise.all(["pending", "approved", "rejected"].map(async function (st) {
+        await Promise.all(["pending", "needs_changes", "approved", "rejected"].map(async function (st) {
           var r = await sb.from("documents").select("id", { count: "exact", head: true }).eq("status", st);
           out[st] = r.count || 0;
         }));
@@ -538,12 +552,14 @@
         if (f.description_en || f._hasTr) patch.description_en = f.description_en || null;
         if (f.description_ru || f._hasTr) patch.description_ru = f.description_ru || null;
         if (f.drive_url !== undefined) patch.drive_url = f.drive_url || null;
+        if (f.drive_submit_url !== undefined) patch.drive_submit_url = f.drive_submit_url;
+        if (f._resubmit) { patch.status = "pending"; patch.reject_reason = null; }
         var r = await sb.from("documents").update(patch).eq("id", id);
         fail(r.error);
       },
       review: async function (id, status, reason, u, driveUrl) {
         var patch = {
-          status: status, reject_reason: status === "rejected" ? reason : null,
+          status: status, reject_reason: (status === "rejected" || status === "needs_changes") ? reason : null,
           reviewed_at: new Date().toISOString(), reviewed_by: u.id
         };
         if (driveUrl) patch.drive_url = driveUrl;
@@ -571,6 +587,7 @@
   function defaultFilters() { return { q: "", type: "", branch: "", topic: "", major: "", lang: "", sort: "new" }; }
   var state = {
     user: null,
+    attn: 0,
     view: "",
     key: "",
     branch: "",
@@ -583,7 +600,16 @@
   var listToken = 0;
   var loaded = 0;
 
-  function setUser(u) { state.user = u; }
+  function setUser(u) { state.user = u; state.attn = 0; refreshAttn(); }
+
+  // Đếm tài liệu của người dùng đang ở trạng thái "Cần bổ sung" để hiện chấm báo trên thanh tab.
+  async function refreshAttn() {
+    var u = state.user, n = 0;
+    if (u) { try { n = await api.countAttn(u.id); } catch (e) { n = 0; } }
+    if (state.user !== u || n === state.attn) return;
+    state.attn = n;
+    if (state.key) renderHeader();
+  }
   function isAdmin() { return !!(state.user && state.user.role === "admin"); }
 
   async function reloadConfig() {
@@ -602,9 +628,11 @@
   var LOGO = '<svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><path d="M5 17 C14 13.5 24 14 32 19.5 V55 C24 50 14 49.5 5 53 Z" fill="#151B9E"/>  <path d="M59 17 C50 13.5 40 14 32 19.5 V55 C40 50 50 49.5 59 53 Z" fill="#2A32C4"/>  <path d="M11 26 C16 24.5 21 25 26 27.5 M11 33 C16 31.5 21 32 26 34.5 M11 40 C16 38.5 21 39 26 41.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>  <path d="M53 26 C48 24.5 43 25 38 27.5 M53 33 C48 31.5 43 32 38 34.5 M53 40 C48 38.5 43 39 38 41.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>  <path d="M32 19.5 V55" stroke="#fff" stroke-width="1.6"/>  <path d="M36 5 H48 V41 L42 35.5 L36 41 Z" fill="#E1262D" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>  <polygon points="42.00,10.90 43.12,13.96 46.37,14.08 43.81,16.09 44.70,19.22 42.00,17.40 39.30,19.22 40.19,16.09 37.63,14.08 40.88,13.96" fill="#FFD60A"/></svg>';
   var LOGO_BIG = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 17 C14 13.5 24 14 32 19.5 V55 C24 50 14 49.5 5 53 Z" fill="#151B9E"/>  <path d="M59 17 C50 13.5 40 14 32 19.5 V55 C40 50 50 49.5 59 53 Z" fill="#2A32C4"/>  <path d="M11 26 C16 24.5 21 25 26 27.5 M11 33 C16 31.5 21 32 26 34.5 M11 40 C16 38.5 21 39 26 41.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>  <path d="M53 26 C48 24.5 43 25 38 27.5 M53 33 C48 31.5 43 32 38 34.5 M53 40 C48 38.5 43 39 38 41.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>  <path d="M32 19.5 V55" stroke="#fff" stroke-width="1.6"/>  <path d="M36 5 H48 V41 L42 35.5 L36 41 Z" fill="#E1262D" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>  <polygon points="42.00,10.90 43.12,13.96 46.37,14.08 43.81,16.09 44.70,19.22 42.00,17.40 39.30,19.22 40.19,16.09 37.63,14.08 40.88,13.96" fill="#FFD60A"/></svg>';
 
-  function tabLink(hash, key, label, color) {
+  function tabLink(hash, key, label, color, badge) {
     return '<a class="tab-link" href="' + hash + '"' + (state.key === key ? ' aria-current="page"' : "") +
-      (color ? ' style="--tab:' + safeColor(color) + '"' : "") + ">" + esc(label) + "</a>";
+      (color ? ' style="--tab:' + safeColor(color) + '"' : "") +
+      (badge ? ' title="' + esc(t("attn_title", { n: badge })) + '"' : "") + ">" + esc(label) +
+      (badge ? ' <span class="tab-badge">' + badge + "</span>" : "") + "</a>";
   }
 
   function renderHeader() {
@@ -612,7 +640,9 @@
     var main = tabLink("#/about", "about", t("nav_about")) + tabLink("#/", "library", t("nav_all"));
     site.branches.forEach(function (b) { main += tabLink("#/branch/" + encodeURIComponent(b.slug), "branch:" + b.slug, L(b.name), b.color); });
     var side = tabLink("#/feedback", "feedback", t("nav_feedback")) + tabLink("#/upload", "upload", t("nav_upload"));
-    if (u) side += tabLink("#/mine", "mine", t("nav_mine"));
+    var nSaved = savedList().length;
+    side += tabLink("#/saved", "saved", t("nav_saved") + (nSaved ? " (" + nSaved + ")" : ""));
+    if (u) side += tabLink("#/mine", "mine", t("nav_mine"), null, state.attn || 0);
     if (isAdmin()) side += tabLink("#/admin", "admin", t("nav_admin"));
 
     var langOpts = Object.keys(UI_LANGS).map(function (k) {
@@ -763,6 +793,7 @@
     if (mode !== "public") {
       status = '<span class="status ' + d.status + '">' + esc(t("status_" + d.status)) + "</span>";
       if (d.status === "rejected" && d.reject_reason) status += '<p class="reason">' + esc(t("reject_reason", { r: d.reject_reason })) + "</p>";
+      if (d.status === "needs_changes" && d.reject_reason) status += '<p class="reason need">' + esc(t("needs_note", { r: d.reject_reason })) + "</p>";
     }
     var meta =
       metaRow(t("m_poster"), d.uploader_name) +
@@ -787,11 +818,16 @@
     var id = esc(d.id);
     var actions = '<button class="btn small" data-act="open" data-id="' + id + '">' + esc(t("read")) + "</button>";
     if (mode === "public") {
-      actions += '<button class="btn small primary" data-act="download" data-id="' + id + '">' + esc(t("download")) + "</button>";
+      actions += '<button class="btn small primary" data-act="download" data-id="' + id + '">' + esc(t("download")) + "</button>" + saveBtn(d.id);
     } else if (mode === "mine") {
+      if (d.status === "pending" || d.status === "needs_changes") {
+        var nc = d.status === "needs_changes";
+        actions += '<button class="btn small' + (nc ? " primary" : "") + '" data-act="edit-mine" data-id="' + id + '">' + esc(t(nc ? "edit_resubmit" : "edit")) + "</button>";
+      }
       actions += '<button class="btn small danger" data-act="delete" data-id="' + id + '">' + esc(t("delete")) + "</button>";
     } else if (mode === "admin") {
       if (d.status !== "approved") actions += '<button class="btn small primary" data-act="approve" data-id="' + id + '">' + esc(t("approve")) + "</button>";
+      if (d.status === "pending" || d.status === "rejected") actions += '<button class="btn small" data-act="needs" data-id="' + id + '">' + esc(t("needs_btn")) + "</button>";
       if (d.status !== "rejected") actions += '<button class="btn small" data-act="reject" data-id="' + id + '">' + esc(t("reject")) + "</button>";
       actions += '<button class="btn small" data-act="edit-doc" data-id="' + id + '">' + esc(t("edit")) + "</button>";
       actions += '<button class="btn small danger" data-act="delete" data-id="' + id + '">' + esc(t("delete")) + "</button>";
@@ -956,6 +992,45 @@
   /* ================================================================
      Dải "Các tài liệu mới" và "Đọc tiếp" (trang Tất cả, khi chưa lọc)
      ================================================================ */
+  /* ---- Lưu tài liệu để đọc lại: danh sách nằm trong trình duyệt ---- */
+  var SAVE_KEY = "lib_saved", SAVE_MAX = 200;
+  function savedList() {
+    var a;
+    try { a = JSON.parse(lsGet(SAVE_KEY) || "[]"); } catch (e) { a = []; }
+    if (!Array.isArray(a)) return [];
+    return a.filter(function (x) { return x && typeof x.id === "string"; });
+  }
+  function setSavedList(a) { lsSet(SAVE_KEY, JSON.stringify(a.slice(0, SAVE_MAX))); }
+  function isSaved(id) { return savedList().some(function (x) { return x.id === id; }); }
+  function bookmarkIcon(on) {
+    return '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  }
+  function saveBtnHtml(id, on) {
+    return bookmarkIcon(on) + "<span>" + esc(t(on ? "bm_saved" : "bm_save")) + "</span>";
+  }
+  function saveBtn(id) {
+    var on = isSaved(id);
+    return '<button type="button" class="btn small save" data-act="save" data-id="' + esc(id) + '" aria-pressed="' + on + '">' + saveBtnHtml(id, on) + "</button>";
+  }
+  // Trả về true nếu sau khi bấm thì tài liệu đang ở trạng thái "đã lưu"
+  function toggleSaved(id) {
+    var a = savedList(), idx = -1;
+    for (var i = 0; i < a.length; i++) if (a[i].id === id) { idx = i; break; }
+    if (idx >= 0) { a.splice(idx, 1); setSavedList(a); return false; }
+    if (a.length >= SAVE_MAX) { toast(t("bm_full", { n: SAVE_MAX }), true); return null; }
+    a.unshift({ id: id, at: Date.now() });
+    setSavedList(a);
+    return true;
+  }
+  function paintSaveBtns(id, on) {
+    var all = document.querySelectorAll('[data-act="save"]');
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].dataset.id !== id) continue;
+      all[i].setAttribute("aria-pressed", String(on));
+      all[i].innerHTML = saveBtnHtml(id, on);
+    }
+  }
+
   var READ_KEY = "lib_reading", READ_MAX = 6, READ_SHOW = 3, RECENT_N = 6;
   var recentRows = null, stripToken = 0;
 
@@ -1410,6 +1485,7 @@
       (citeDoc ? citeBlock() : "") +
       '<p class="note">' + esc(t("rights_note")) + "</p>" +
       '<div class="side-actions"><button class="btn primary" data-act="download" data-id="' + esc(d.id) + '">' + esc(t("download")) + "</button>" +
+      (d.status === "approved" ? saveBtn(d.id).replace('class="btn small save"', 'class="btn save"') : "") +
       '<a class="btn" id="rTab" target="_blank" rel="noopener" hidden>' + esc(t("open_new_tab")) + "</a></div>" +
       (d.status === "approved" ? '<section class="comments" id="rComments" aria-label="' + esc(t("c_title")) + '"></section>' : "") +
       "</aside></div>";
@@ -1784,11 +1860,40 @@
     try {
       var rows = await api.listMine(state.user.id);
       if (state.view !== "mine") return;
+      var nAttn = rows.filter(function (d) { return d.status === "needs_changes"; }).length;
+      if (nAttn !== state.attn) { state.attn = nAttn; renderHeader(); }
       $("#mineList").innerHTML = rows.length
         ? rows.map(function (d) { return cardHtml(d, "mine"); }).join("")
         : '<p class="empty">' + esc(t("mine_empty")) + "</p>";
     } catch (e) {
       $("#mineList").innerHTML = '<p class="empty">' + esc(t("error_load")) + "</p>";
+    }
+  }
+
+  async function viewSaved() {
+    $("#main").innerHTML = '<section class="wrap page"><h1>' + esc(t("saved_title")) + '</h1><p class="hint">' + esc(t("saved_note")) +
+      '</p><div class="tab-list" id="savedList"><p class="empty">' + esc(t("loading")) + "</p></div></section>";
+    var list = savedList();
+    if (!list.length) { $("#savedList").innerHTML = '<p class="empty">' + esc(t("saved_empty")) + "</p>"; return; }
+    try {
+      var res = await Promise.all(list.map(function (x) { return api.getDoc(x.id).catch(function () { return undefined; }); }));
+      if (state.view !== "saved") return;
+      var rows = [], gone = {}, nGone = 0, failed = false;
+      res.forEach(function (d, i) {
+        if (d === undefined) failed = true;
+        else if (d && d.status === "approved") rows.push(d);
+        else { gone[list[i].id] = true; nGone++; }
+      });
+      if (nGone) {
+        setSavedList(savedList().filter(function (x) { return !gone[x.id]; }));
+        renderHeader();
+      }
+      var html = nGone ? '<p class="desc-note">' + esc(t("saved_gone", { n: nGone })) + "</p>" : "";
+      if (failed) html += '<p class="desc-note">' + esc(t("error_load")) + "</p>";
+      html += rows.length ? rows.map(function (d) { return cardHtml(d, "public"); }).join("") : (failed ? "" : '<p class="empty">' + esc(t("saved_empty")) + "</p>");
+      $("#savedList").innerHTML = html;
+    } catch (e) {
+      $("#savedList").innerHTML = '<p class="empty">' + esc(t("error_load")) + "</p>";
     }
   }
 
@@ -1952,7 +2057,7 @@
     if (!tabs) return;
     try {
       var counts = await api.statusCounts();
-      tabs.innerHTML = ["pending", "approved", "rejected"].map(function (st) {
+      tabs.innerHTML = ["pending", "needs_changes", "approved", "rejected"].map(function (st) {
         return '<button class="subtab" role="tab" data-act="rtab" data-tab="' + st + '" aria-selected="' + (state.reviewTab === st) + '">' +
           esc(t("status_" + st)) + '<span class="n">' + counts[st] + "</span></button>";
       }).join("");
@@ -2047,9 +2152,13 @@
       reason = await ask({ title: t("reject_title"), label: t("reject_label"), ok: t("reject"), danger: true });
       if (!reason) return;
     }
+    if (status === "needs_changes") {
+      reason = await ask({ title: t("needs_title"), label: t("needs_label"), ok: t("needs_btn") });
+      if (!reason) return;
+    }
     try {
       await api.review(id, status, reason, state.user, driveUrl);
-      toast(status === "approved" ? t("approved_done") : t("rejected_done"));
+      toast(status === "approved" ? t("approved_done") : status === "needs_changes" ? t("needs_done") : t("rejected_done"));
       cache.delete(id);
       refreshReview();
     } catch (e) { toast(t("error_generic"), true); }
@@ -2064,18 +2173,23 @@
       await api.remove(d);
       cache.delete(id);
       toast(t("deleted"));
+      refreshAttn();
       if (state.view === "admin") refreshReview(); else route(true);
     } catch (e) { toast(t("error_generic"), true); }
   }
 
-  function openEditDoc(id) {
+  function openEditDoc(id, own) {
     var d = cache.get(id);
     if (!d) return;
     var dlg = $("#dlg");
+    var resub = !!own && d.status === "needs_changes";
     dlg.className = "dlg wide";
     dlg.innerHTML =
-      '<form id="editForm" novalidate><h2>' + esc(t("edit_doc_title")) + "</h2>" + metaFields("e", d, null) +
-      (isDrive(d) ? '<div class="field"><label for="eDrive">' + esc(t("m_drive_final")) + '</label><input id="eDrive" type="url" maxlength="500" value="' + esc(d.drive_url || "") + '"><p class="hint">' + esc(t("drive_final_hint")) + "</p></div>" : "") +
+      '<form id="editForm" novalidate><h2>' + esc(t(own ? "edit_mine_title" : "edit_doc_title")) + "</h2>" +
+      (resub && d.reject_reason ? '<p class="reason need">' + esc(t("needs_note", { r: d.reject_reason })) + "</p>" : "") +
+      metaFields("e", d, null) +
+      (own && isDrive(d) ? '<div class="field"><label for="eSubmit">' + esc(t("f_drive")) + '</label><input id="eSubmit" type="url" maxlength="500" value="' + esc(d.drive_submit_url || "") + '" placeholder="https://drive.google.com/file/d/..." autocomplete="off"><p class="hint">' + esc(t("f_drive_hint")) + "</p></div>" : "") +
+      (!own && isDrive(d) ? '<div class="field"><label for="eDrive">' + esc(t("m_drive_final")) + '</label><input id="eDrive" type="url" maxlength="500" value="' + esc(d.drive_url || "") + '"><p class="hint">' + esc(t("drive_final_hint")) + "</p></div>" : "") +
       '<p class="error" id="eErr" role="alert"></p>' +
       '<div class="actions"><button type="button" class="btn" data-close>' + esc(t("cancel")) + '</button><button class="btn primary" id="eGo">' + esc(t("save")) + "</button></div></form>";
     bindMeta("e");
@@ -2085,7 +2199,13 @@
       var err = $("#eErr", dlg), go = $("#eGo", dlg);
       var meta = readMeta("e");
       var msg = checkMeta(meta);
-      if (!msg && isDrive(d)) {
+      if (!msg && own && isDrive(d)) {
+        var sv = $("#eSubmit").value.trim();
+        if (sv ? !driveInfo(sv) : !driveInfo(d.drive_url)) msg = t("up_err_drive");
+        else meta.drive_submit_url = sv || null;
+      }
+      if (own) meta._resubmit = true;
+      if (!msg && !own && isDrive(d)) {
         var dv = $("#eDrive").value.trim();
         if ((dv && !driveInfo(dv)) || (!dv && d.status === "approved")) msg = t("drive_err_final");
         else meta.drive_url = dv || null;
@@ -2098,8 +2218,15 @@
         await api.updateDoc(id, meta);
         Object.assign(d, meta);
         dlg.close();
-        toast(t("doc_saved"));
-        refreshReview();
+        if (own) {
+          toast(t(resub ? "resubmit_done" : "doc_saved"));
+          cache.delete(id);
+          viewMine();
+          refreshAttn();
+        } else {
+          toast(t("doc_saved"));
+          refreshReview();
+        }
       } catch (ex) {
         err.textContent = t("err_save");
       } finally { go.disabled = false; }
@@ -2285,6 +2412,7 @@
     else if (name === "feedback") { view = "feedback"; key = "feedback"; }
     else if (name === "upload") { view = "upload"; key = "upload"; }
     else if (name === "mine") { view = "mine"; key = "mine"; }
+    else if (name === "saved") { view = "saved"; key = "saved"; }
     else if (name === "admin") { view = "admin"; key = "admin"; }
     else if (name === "branch" && findTerm("branches", arg)) { view = "branch"; key = "branch:" + arg; state.branch = arg; }
     else { view = "library"; key = "library"; }
@@ -2306,6 +2434,7 @@
     else if (view === "feedback") viewFeedback();
     else if (view === "upload") viewUpload();
     else if (view === "mine") viewMine();
+    else if (view === "saved") viewSaved();
     else if (view === "admin") viewAdmin();
   }
 
@@ -2343,6 +2472,20 @@
     "close-reader": function () { closeReader(); },
     approve: function (el) { adminReview(el.dataset.id, "approved"); },
     reject: function (el) { adminReview(el.dataset.id, "rejected"); },
+    needs: function (el) { adminReview(el.dataset.id, "needs_changes"); },
+    "edit-mine": function (el) { openEditDoc(el.dataset.id, true); },
+    save: function (el) {
+      var id = el.dataset.id, on = toggleSaved(id);
+      if (on === null) return;
+      paintSaveBtns(id, on);
+      toast(t(on ? "bm_added" : "bm_removed"));
+      renderHeader();
+      if (!on && state.view === "saved") {
+        var card = el.closest("article.card");
+        if (card) card.remove();
+        if (!$("#savedList .card")) $("#savedList").innerHTML = '<p class="empty">' + esc(t("saved_empty")) + "</p>";
+      }
+    },
     delete: function (el) { deleteDoc(el.dataset.id); },
     "edit-doc": function (el) { openEditDoc(el.dataset.id); },
     asec: function (el) { state.adminSec = el.dataset.sec; renderAdmin(); },

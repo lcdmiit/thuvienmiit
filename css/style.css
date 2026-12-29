@@ -454,3 +454,15 @@ fieldset.trans legend { padding: 0 6px; font-weight: 500; font-size: 15px; }
 .dlg .or { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; color: var(--muted); font-size: 13.5px; }
 .dlg .or::before, .dlg .or::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
 .foot-link { color: inherit; margin-left: 10px; white-space: nowrap; }
+
+/* Cần bổ sung, chấm báo, nút Lưu */
+.status.needs_changes { color: #7A3E00; background: #FFE8CC; border-color: #E3B07A; }
+.reason.need { color: #7A3E00; background: #FFF4E5; border-left: 3px solid #D98324; padding: 6px 10px; }
+.tab-badge {
+  display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px;
+  background: var(--red); color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center;
+}
+.btn.save { display: inline-flex; align-items: center; gap: 6px; }
+.btn.save[aria-pressed="true"] { background: var(--yellow); border-color: #C79F00; color: #2E2300; }
+.btn.save[aria-pressed="true"]:hover { background: #E5B800; }
+.dlg .reason.need { margin: 0 0 12px; }
