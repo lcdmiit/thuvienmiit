@@ -266,7 +266,7 @@
           if (o.topic && d.topic !== o.topic) return false;
           if (o.major && d.major !== o.major) return false;
           if (o.lang && d.doc_lang !== o.lang) return false;
-          if (q && (d.title + " " + (d.author || "") + " " + (d.description || "") + " " + (d.description_en || "") + " " + (d.description_ru || "")).toLowerCase().indexOf(q) < 0) return false;
+          if (q && (d.title + " " + (d.author || "") + " " + (d.description || "") + " " + (d.description_vi || "") + " " + (d.description_en || "") + " " + (d.description_ru || "")).toLowerCase().indexOf(q) < 0) return false;
           return true;
         });
         rows.sort(function (a, b) {
@@ -333,7 +333,7 @@
       },
       upload: function (meta, u, driveUrl) {
         var d = {
-          id: "d" + (++seq), title: meta.title, description: meta.description, description_en: meta.description_en || "", description_ru: meta.description_ru || "", doc_type: meta.doc_type,
+          id: "d" + (++seq), title: meta.title, description: meta.description, description_vi: meta.description_vi || "", description_en: meta.description_en || "", description_ru: meta.description_ru || "", doc_type: meta.doc_type,
           branch: meta.branch, topic: meta.topic, major: meta.major, doc_lang: meta.doc_lang, author: meta.author,
           uploader_id: u.id, uploader_name: u.name, produced_date: meta.produced_date, file_name: null,
           file_size: null, storage_kind: "drive", drive_submit_url: driveUrl, drive_url: null,
@@ -433,7 +433,7 @@
         if (o.major) q = q.eq("major", o.major);
         if (o.lang) q = q.eq("doc_lang", o.lang);
         var s = (o.q || "").replace(/[%,()*\\"]/g, " ").trim();
-        if (s) q = q.or("title.ilike.%" + s + "%,author.ilike.%" + s + "%,description.ilike.%" + s + "%,description_en.ilike.%" + s + "%,description_ru.ilike.%" + s + "%");
+        if (s) q = q.or("title.ilike.%" + s + "%,author.ilike.%" + s + "%,description.ilike.%" + s + "%,description_vi.ilike.%" + s + "%,description_en.ilike.%" + s + "%,description_ru.ilike.%" + s + "%");
         if (o.sort === "popular") q = q.order("download_count", { ascending: false }).order("created_at", { ascending: false });
         else if (o.sort === "title") q = q.order("title", { ascending: true });
         else q = q.order("created_at", { ascending: false });
@@ -522,6 +522,7 @@
           uploader_id: u.id, uploader_name: u.name,
           storage_kind: "drive", drive_submit_url: driveUrl
         };
+        if (meta.description_vi) row.description_vi = meta.description_vi;
         if (meta.description_en) row.description_en = meta.description_en;
         if (meta.description_ru) row.description_ru = meta.description_ru;
         var ins = await sb.from("documents").insert(row);
@@ -533,6 +534,7 @@
           branch: f.branch || null, topic: f.topic || null, major: f.major || null,
           doc_lang: f.doc_lang, author: f.author || null, produced_date: f.produced_date || null
         };
+        if (f.description_vi || f._hasTrVi) patch.description_vi = f.description_vi || null;
         if (f.description_en || f._hasTr) patch.description_en = f.description_en || null;
         if (f.description_ru || f._hasTr) patch.description_ru = f.description_ru || null;
         if (f.drive_url !== undefined) patch.drive_url = f.drive_url || null;
@@ -1493,7 +1495,7 @@
   /* ================================================================
      Mô tả theo ngôn ngữ + nút "Dịch gợi ý" (Translator API của trình duyệt)
      ================================================================ */
-  var TR_LANGS = ["en", "ru"];
+  var TR_LANGS = ["vi", "en", "ru"];
   var TR_ICON = '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h7"/><path d="M9 3v2c0 4.4-2 7.9-5 9.5"/><path d="M5 9c0 2.1 2.7 4.3 6 5"/><path d="M12 20l4-9 4 9"/><path d="M13.5 17h5"/></svg>';
   var trState = {};
   var trCache = {};
@@ -1503,7 +1505,7 @@
   // Mô tả hiển thị theo ngôn ngữ giao diện: bản dịch nếu có, không thì bản gốc
   function descOf(d) {
     var orig = d.description || "";
-    if ((lang === "en" || lang === "ru") && d.doc_lang !== lang) {
+    if (d.doc_lang !== lang) {
       var x = (d["description_" + lang] || "").trim();
       if (x) return { text: x, note: false };
       return { text: orig, note: !!orig };
@@ -1572,7 +1574,7 @@
   }
 
   function bindTrans(p) {
-    var st = trState[p] = { auto: { en: "", ru: "" }, edited: { en: false, ru: false }, from: null };
+    var st = trState[p] = { auto: { vi: "", en: "", ru: "" }, edited: { vi: false, en: false, ru: false }, from: null };
     var desc = $("#" + p + "Desc"), langSel = $("#" + p + "Lang"), btn = $("#" + p + "TrBtn");
     var status = $("#" + p + "TrStatus"), warn = $("#" + p + "TrWarn"), prog = $("#" + p + "TrProg");
     function ta(x) { return $("#" + p + "Desc_" + x); }
@@ -1582,7 +1584,7 @@
     function sync() {
       var src = langSel.value;
       TR_LANGS.forEach(function (x) { $("#" + p + "TrF_" + x).hidden = (x === src); });
-      btn.hidden = !trSupported() || TR_LANGS.concat(["vi"]).indexOf(src) < 0;
+      btn.hidden = !trSupported() || TR_LANGS.indexOf(src) < 0;
       $("#" + p + "DescLbl").textContent = t("f_desc_lbl", { lang: t("lang_" + src) });
       warn.hidden = !(st.from !== null && desc.value.trim() !== st.from && hasTr());
     }
@@ -1615,19 +1617,26 @@
       btn.disabled = true;
       prog.hidden = true; prog.value = 0;
       status.textContent = t("tr_busy");
-      var done = [];
+      var done = [], failed = [];
       try {
         for (var i = 0; i < todo.length; i++) {
           var x = todo[i];
-          var out = await trTranslate(orig, src, x, function (f) { prog.hidden = false; prog.value = f; });
-          out = out.slice(0, 2000);
-          ta(x).value = out;
-          st.auto[x] = out;
-          st.edited[x] = false;
-          done.push(x);
+          try {
+            var out = await trTranslate(orig, src, x, function (f) { prog.hidden = false; prog.value = f; });
+            out = out.slice(0, 2000);
+            ta(x).value = out;
+            st.auto[x] = out;
+            st.edited[x] = false;
+            done.push(x);
+          } catch (ex1) {
+            failed.push(x);
+          }
         }
-        st.from = orig;
-        status.textContent = t("tr_done", { list: names(done) }) + (kept.length ? " " + t("tr_kept", { list: names(kept) }) : "");
+        if (done.length) st.from = orig;
+        status.textContent =
+          (done.length ? t("tr_done", { list: names(done) }) : "") +
+          (failed.length ? (done.length ? " " : "") + t("tr_fail_some", { list: names(failed) }) : "") +
+          (kept.length ? " " + t("tr_kept", { list: names(kept) }) : "");
       } catch (ex) {
         status.textContent = t("tr_fail");
       } finally {
@@ -1694,6 +1703,7 @@
       major: $("#" + p + "Major").value || null,
       doc_lang: $("#" + p + "Lang").value,
       description: $("#" + p + "Desc").value.trim(),
+      description_vi: trValue(p, "vi"),
       description_en: trValue(p, "en"),
       description_ru: trValue(p, "ru")
     };
@@ -2081,6 +2091,7 @@
         else meta.drive_url = dv || null;
       }
       meta._hasTr = "description_en" in d;
+      meta._hasTrVi = "description_vi" in d;
       if (msg) { err.textContent = msg; return; }
       go.disabled = true;
       try {
@@ -2383,6 +2394,9 @@
   });
 
   $("#reader").addEventListener("close", function () {
+    // Gỡ khung xem (iframe) để video hoặc âm thanh Drive dừng hẳn khi đóng
+    var rv = $("#rView");
+    if (rv) rv.innerHTML = "";
     paintStrips();
     if (location.hash.indexOf("#/doc/") === 0) { returning = true; location.hash = prevHash; }
   });
